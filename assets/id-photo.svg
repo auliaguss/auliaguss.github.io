@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360">
+<!-- dummy photo: replace with your own (portrait, about 5:6) -->
+<rect width="300" height="360" fill="#8EC5FF"/>
+<circle cx="250" cy="60" r="36" fill="#FFD95A"/>
+<path d="M0 300c40-30 90-36 150-36s110 6 150 36v60H0z" fill="#7FD6A8"/>
+<path d="M58 360c0-70 40-112 92-112s92 42 92 112z" fill="#F7A6C1" stroke="#1F2340" stroke-width="6" stroke-linejoin="round"/>
+<path d="M126 236h48v28c0 12-48 12-48 0z" fill="#E9C1A0" stroke="#1F2340" stroke-width="6" stroke-linejoin="round"/>
+<path d="M86 150c0-52 28-84 64-84s64 32 64 84v66c-14 10-32 6-36-6H122c-4 12-22 16-36 6z" fill="#1F2340"/>
+<ellipse cx="150" cy="166" rx="50" ry="60" fill="#F2D2B6" stroke="#1F2340" stroke-width="6"/>
+<path d="M100 146c22-4 44-20 54-42 10 22 30 36 48 40-4-38-26-62-52-62-28 0-48 26-50 64z" fill="#1F2340"/>
+<g fill="#1F2340"><circle cx="130" cy="170" r="5.5"/><circle cx="170" cy="170" r="5.5"/></g>
+<path d="M136 196c8 8 20 8 28 0" fill="none" stroke="#1F2340" stroke-width="5" stroke-linecap="round"/>
+<g fill="#F7A6C1" opacity=".7"><ellipse cx="118" cy="188" rx="9" ry="5"/><ellipse cx="182" cy="188" rx="9" ry="5"/></g>
+</svg>

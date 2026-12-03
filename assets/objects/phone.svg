@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 320">
+<!-- screen area (live content goes here): x13 y13 w134 h294 -->
+<rect x="4" y="4" width="152" height="312" rx="26" fill="#1F2340"/>
+<rect x="13" y="13" width="134" height="294" rx="19" fill="#12142A"/>
+<rect x="2" y="70" width="3" height="30" rx="1.5" fill="#1F2340"/><rect x="155" y="90" width="3" height="44" rx="1.5" fill="#1F2340"/>
+</svg>

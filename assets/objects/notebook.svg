@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 310">
+<!-- page areas (live content goes here): left x36 y44 w164 h236, right x240 y44 w164 h236 -->
+<path d="M20 22c60-10 130-8 196 6v270c-66-12-136-14-196-4z" fill="#FFFDF7" stroke="#1F2340" stroke-width="5" stroke-linejoin="round"/>
+<path d="M420 22c-60-10-130-8-196 6v270c66-12 136-14 196-4z" fill="#FFFDF7" stroke="#1F2340" stroke-width="5" stroke-linejoin="round"/>
+<g fill="#FFFDF7" stroke="#1F2340" stroke-width="3.5"><circle cx="220" cy="54" r="8"/><circle cx="220" cy="90" r="8"/><circle cx="220" cy="126" r="8"/><circle cx="220" cy="162" r="8"/><circle cx="220" cy="198" r="8"/><circle cx="220" cy="234" r="8"/><circle cx="220" cy="270" r="8"/></g>
+</svg>

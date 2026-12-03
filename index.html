@@ -1,77 +1,65 @@
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">    
-    <link href="assets/css/style.css" rel="stylesheet" type="text/css">    
-    <title>Aulia Agustina</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aulia's Desk</title>
+<meta name="description" content="Aulia Agustina, game designer and developer. Games, edu-tech content, and code, laid out on one desk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- <div class="kotaktrans"></div>
-  <div class="kotaktrans"></div>
-  <div class="kotaktrans"></div> -->
-    <nav class="navbar">
-      <ul class="navbar-nav">
-        <li class="logo">
-          <a href="gallery.html" class="nav-link">
-              
-            <div class="link-text logo-text">Aulia Ag</div>
-            <i class="fa fa-angle-double-right"></i>
-          </a>
-        </li>
-  
-        <li class="nav-item">
-          <a href="index.html" class="nav-link">
-            <i class="fa fa-home"></i>
-            <div class="link-text">Home</div>
-          </a>
-        </li>
-  
-        <li class="nav-item">
-          <a href="activity.html" class="nav-link">
-            <i class="fa fa-question"></i>
-            <div class="link-text">About</div>
-          </a>
-        </li>
-  
-        <li class="nav-item">
-          <a href="project.html" class="nav-link">
-            <i class="fa fa-folder"></i>
-            <div class="link-text">My Projects</div>
-          </a>
-        </li>
-  
-        <li class="nav-item">
-          <a href="contact.html" class="nav-link">
-            <i class="fa fa-phone"></i>
-            <div class="link-text">Contact</div>
-          </a>
-        </li>
-  </ul>
-    </nav>
-      <main>
-        <div class="acti">
-          <div class="kotak">
-            <img src="assets/img/galeri/warung.png"/>
-          </div>
-          <div class="kotak">
-            <img src="assets/img/webresep.png"/>
-          </div>
-          <div class="kotak">
-            <img src="assets/img/bola.png"/>
-          </div>
-            <h1>Hello, I am Aulia!</h1>
-          <div class="teks">
-            <div class="sub">
-            <p class="judul">What I can do for you?</p>
-                Need a <u>whole website</u> or <u>mobile app</u> for your <u>business, school work, college submission, or your hobbies</u>? I am here to help!
-                I could help you design and make your dream application to grow your business, your branding, or to do whatever you want to :)<br/>
-                Interested to <u>work</u> with me or do some <u>collaborations?</u> Hit me up! :)<br/><br/>
-                <a href="contact.html">Contact Me</a>
-            </div>
+
+<a class="skip" href="#cv">Skip to résumé</a>
+
+<main class="desk" id="desk">
+  <div class="mat">
+    <div class="ruler" aria-hidden="true"></div>
+
+    <div class="stage" id="stage">
+      <!-- ID card. Swap assets/id-photo.svg for your own photo (portrait, about 5:6) -->
+      <article class="idcard" aria-labelledby="intro-name">
+        <span class="lanyard" aria-hidden="true"></span>
+        <div class="id-band">
+          <span class="id-slot" aria-hidden="true"></span>
+          <span class="id-org">Aulia's desk</span>
+          <span class="id-year">2026</span>
+        </div>
+        <div class="id-body">
+          <img class="id-photo" src="assets/id-photo.svg" alt="Portrait of Aulia (placeholder)">
+          <div class="id-info">
+            <h1 id="intro-name">Aulia Agustina</h1>
+            <p class="id-role">Game designer and developer</p>
+            <p class="id-lede">I design and build games, make edu-tech videos for 6,000 followers, and write front-end code for a living.</p>
+            <dl class="id-fields">
+              <div><dt>From</dt><dd>Bandung, Indonesia</dd></div>
+              <div><dt>Now</dt><dd>Apple Developer Academy, Bali</dd></div>
+            </dl>
           </div>
         </div>
-      </main>
+        <div class="id-foot">
+          <span class="barcode" aria-hidden="true"></span>
+          <div class="id-actions">
+            <a class="btn btn-ink" href="#cv">Read my résumé</a>
+            <a class="btn" href="mailto:auliaguss@gmail.com">Email me</a>
+          </div>
+        </div>
+      </article>
+
+      <p class="hint" aria-hidden="true">click anything on the desk to take a closer look</p>
+      <!-- Objects, their screens and pencil labels are rendered from DESK in app.js -->
+    </div>
+  </div>
+</main>
+
+<!-- shown while zoomed in: step back, or jump straight to another object -->
+<nav class="tray" id="tray" aria-label="Things on the desk"></nav>
+
+<!-- a flat copy of the résumé, used only when printing -->
+<div id="print-cv" aria-hidden="true"></div>
+
+<script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 460">
+<!-- screen area (live content goes here): x50 y22 w440 h230 -->
+<defs><pattern id="k" width="36" height="32" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="30" height="26" rx="5" fill="#FFFDF7" stroke="#1F2340" stroke-width="2.5"/></pattern></defs>
+<rect x="34" y="8" width="472" height="258" rx="16" fill="#1F2340"/>
+<rect x="50" y="22" width="440" height="230" rx="6" fill="#22264A"/>
+<rect x="4" y="270" width="532" height="182" rx="22" fill="#D9DCE8" stroke="#1F2340" stroke-width="5"/>
+<rect x="28" y="286" width="484" height="96" rx="8" fill="url(#k)"/>
+<rect x="196" y="392" width="148" height="48" rx="10" fill="#C9CDDD" stroke="#1F2340" stroke-width="4"/>
+<circle cx="70" cy="418" r="14" fill="#FFD95A" stroke="#1F2340" stroke-width="3"/><path d="M63 418h14M70 411v14" stroke="#1F2340" stroke-width="3"/>
+<rect x="420" y="404" width="62" height="30" rx="8" fill="#F7A6C1" stroke="#1F2340" stroke-width="3" transform="rotate(-8 451 419)"/>
+</svg>
