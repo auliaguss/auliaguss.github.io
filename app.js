@@ -1,93 +1,117 @@
 /* =========================================================
    Aulia's Desk
    Everything you'll want to edit lives in the two blocks
-   below: DESK (what's on the desk, where) and CONTENT (words).
+   below: DESK (what's on the desk, where) and CONTENT (words and pictures).
    ========================================================= */
 
-/* ---------- DESK: objects on the mat ----------
+/* ---------- DESK: objects on the desk ----------
    img      : the drawing. ratio: its width / height
    x, y, w  : position and width in % of the desk (16:10)
    r        : rotation in degrees
-   panel    : which section this object holds (games | content | code | stories | cv)
+   panel    : which section this object opens (games | content | code | books | hobbies)
               leave it out for decoration
    screens  : where the live content sits on the drawing, in % of the drawing
               (x, y, w, h, optional radius). Move these if your drawing's screen is elsewhere.
-   phoneFit : on phones, zoom to "screen" (just the screen) or "pages" (one page at a time)
-              instead of the whole object
-   phoneTurn: on phones, turn the camera 90° so a wide screen fills the tall phone
-              (the content inside stays upright)
-   buttons  : clickable spots on the drawing itself (the console's d-pad)
+              clip: a CSS clip-path for screens that aren't rectangles; inset: [left, right], how far
+              (0–1 of the width) the slanted sides reach in at the bottom, so text keeps clear of them
+   head     : once opened, the object becomes the page header. head is the part of the drawing
+              the header frames, in fractions (x, y, w, h). The rest tucks under the paper.
+              mhead does the same on phones. Leave both out to frame the whole drawing.
+   buttons  : clickable spots on the drawing itself (the console's buttons)
    label    : pencil label written next to the object; lx, ly move it, lr rotates it
    mobile   : order (1 = first), span (true = full width), mw (drawing width) */
 const DESK = [
-  { id: "laptop", img: "assets/objects/laptop.svg", ratio: 540 / 460, alt: "Laptop", panel: "code",
-    x: 40, y: 6, w: 30, r: -3, z: 2,
-    screens: [{ x: 9.26, y: 4.78, w: 81.48, h: 50, radius: "1.4%" }],
-    phoneFit: "screen", phoneTurn: true,
-    label: "code & work", sub: "front-end dev since 2020", lx: 2, ly: -15, lr: -3,
-    mobile: { order: 5, span: true, mw: "92%" } },
+  { id: "laptop", img: "assets/objects/laptop.webp", ratio: 1069 / 1062, alt: "Laptop", panel: "code",
+    x: 41, y: 3, w: 28, r: -3, z: 2,
+    // the drawn screen is a trapezoid (the lid leans back), so the live screen is clipped to match
+    screens: [{ x: 3.37, y: 4.14, w: 94.11, h: 36.16, clip: "polygon(0 0, 100% .5%, 92.6% 100%, 4.2% 100%)", inset: [0.042, 0.074] }],
+    head: { x: 0, y: 0, w: 1, h: 0.46 },
+    label: "code & work", sub: "front-end dev since 2020", lx: 6, ly: -12, lr: -3,
+    mobile: { order: 5, span: true, mw: "86%" } },
 
-  { id: "phone", img: "assets/objects/phone.svg", ratio: 160 / 320, alt: "Phone", panel: "content",
-    x: 75.5, y: 6, w: 9.5, r: 10, z: 3,
-    screens: [{ x: 8.125, y: 4.06, w: 83.75, h: 91.88, radius: "14% / 6.4%" }],
-    label: "content", sub: "3.6M views", lx: -6, ly: 103, lr: -4,
+  { id: "phone", img: "assets/objects/phone.webp", ratio: 402 / 766, alt: "Phone", panel: "content",
+    x: 75, y: 5, w: 8.8, r: 8, z: 3,
+    screens: [{ x: 8.21, y: 3.39, w: 83.58, h: 94.1, radius: "8.5% / 4%" }],
+    head: { x: 0, y: 0, w: 1, h: 0.58 },
+    label: "content", sub: "3.7M views", lx: -10, ly: 104, lr: -4,
     mobile: { order: 3, mw: "56%" } },
 
-  { id: "ringlight", img: "assets/objects/ringlight.svg", ratio: 220 / 230, alt: "Ring light", panel: "content",
-    x: 85.5, y: 3, w: 12, r: 0, z: 2, mobileHide: true },
+  { id: "notebook", img: "assets/objects/book.webp", ratio: 1127 / 661, alt: "Open book", panel: "books",
+    x: 3, y: 58, w: 27, r: 3, z: 2, // moved down if the ID card is taller (fitDesk)
+    screens: [{ x: 10.2, y: 8.32, w: 40.37, h: 72.62 }, { x: 54.57, y: 8.32, w: 37.27, h: 72.62 }],
+    label: "books", sub: "2 stories in print", lx: 30, ly: 101, lr: -2,
+    mobile: { order: 6, span: true, mw: "94%" } },
 
-  { id: "notebook", img: "assets/objects/notebook.svg", ratio: 440 / 310, alt: "Open notebook", panel: "stories",
-    x: 4, y: 58, w: 25, r: 5, z: 2,
-    screens: [{ x: 8.18, y: 14.19, w: 37.27, h: 76.13 }, { x: 54.55, y: 14.19, w: 37.27, h: 76.13 }],
-    phoneFit: "pages",
-    label: "stories", sub: "2 children's books", lx: 82, ly: 92, lr: -2,
-    mobile: { order: 6, span: true, mw: "92%" } },
-
-  { id: "console", img: "assets/objects/console.svg", ratio: 600 / 280, alt: "Handheld console", panel: "games",
-    x: 34, y: 66, w: 24, r: -6, z: 4,
-    screens: [{ x: 26, y: 17.86, w: 48, h: 64.29, radius: "1.2%" }],
-    phoneFit: "screen", phoneTurn: true,
+  { id: "console", img: "assets/objects/console.webp", ratio: 873 / 333, alt: "Handheld console", panel: "games",
+    x: 34, y: 60, w: 28, r: -4, z: 4,
+    screens: [{ x: 25.66, y: 13.21, w: 50.4, h: 70.27, radius: "1%" }],
+    mhead: { x: 0.17, y: 0, w: 0.66, h: 1 },
+    // left joy-con: the four buttons work as a d-pad. Right joy-con: A (right) and B (bottom)
     buttons: [
-      { act: "up", x: 10.2, y: 38.2, w: 3.7, h: 7.9 }, { act: "down", x: 10.2, y: 54, w: 3.7, h: 7.9 },
-      { act: "left", x: 6.5, y: 46.1, w: 3.7, h: 7.9 }, { act: "right", x: 13.8, y: 46.1, w: 3.7, h: 7.9 },
-      { act: "a", x: 87, y: 35.7, w: 6, h: 12.9 }, { act: "b", x: 81, y: 50, w: 6, h: 12.9 },
+      { act: "up", x: 7.7, y: 45.8, w: 3.8, h: 10 }, { act: "down", x: 7.9, y: 60, w: 3.8, h: 10 },
+      { act: "left", x: 4.6, y: 53.3, w: 3.8, h: 10 }, { act: "right", x: 10.8, y: 53.1, w: 3.8, h: 10 },
+      { act: "a", x: 92.3, y: 22.5, w: 3.8, h: 10 }, { act: "b", x: 89.4, y: 30.1, w: 3.8, h: 10 },
     ],
-    label: "games", sub: "4 made this year", lx: 20, ly: 104, lr: 3,
+    label: "games", sub: "4 made this year", lx: 30, ly: 108, lr: 3,
     mobile: { order: 2, span: true, mw: "96%" } },
 
-  { id: "resume", img: "assets/objects/resume.svg", ratio: 250 / 330, alt: "Résumé on paper", panel: "cv",
-    x: 63, y: 57, w: 12.5, r: 5, z: 3,
-    screens: [{ x: 5.6, y: 4.24, w: 84, h: 89.7 }],
-    label: "résumé", sub: "the quick version", lx: 20, ly: 104, lr: 2,
-    mobile: { order: 4, mw: "74%" } },
+  { id: "polaroid", img: "assets/objects/polaroid.webp", ratio: 247 / 364, alt: "Polaroid photo", panel: "hobbies",
+    x: 87, y: 17, w: 9.5, r: 7, z: 3,
+    // the photo hole, then the white strip under it (the caption)
+    screens: [{ x: 13.36, y: 11.26, w: 69.64, h: 58.79 }, { x: 10, y: 73, w: 80, h: 22 }],
+    label: "hobbies", sub: "off the clock", lx: 4, ly: 103, lr: 4,
+    mobile: { order: 4, mw: "62%" } },
 
-  { id: "mug", img: "assets/objects/mug.svg", ratio: 220 / 180, alt: "Coffee mug", poke: true,
-    x: 80, y: 47, w: 10, r: 0, z: 2 },
+  // the coffee: drag it and it tilts; let go and it spills on whatever is underneath. Click the empty glass to refill
+  { id: "coffee", img: "assets/objects/mug-full.webp", empty: "assets/objects/mug-empty.webp", swirl: "assets/objects/coffee.webp",
+    ratio: 336 / 252, alt: "Cup of coffee", coffee: true,
+    liquid: { x: 6.25, y: 11.9, w: 61, h: 79.4 }, // where Coffee.jpg sits on the cup
+    x: 75, y: 46, w: 8.5, r: -10, z: 5 },
 
-  { id: "pencils", img: "assets/objects/pencils.svg", ratio: 280 / 130, alt: "", x: 84, y: 77, w: 13, r: 24, z: 1 },
+  // drag the pencil to doodle on the desk, drag the eraser to rub it out. tip: where the pencil draws from
+  { id: "pencil", img: "assets/objects/pencil.svg", ratio: 252 / 32, alt: "Pencil", tool: "pencil", tip: [0.984, 0.5],
+    x: 67, y: 77, w: 17, r: -16, z: 4 },
+  { id: "eraser", img: "assets/objects/eraser.svg", ratio: 76 / 28, alt: "Eraser", tool: "eraser",
+    x: 87, y: 73, w: 6.5, r: 10, z: 4 },
 ];
 
-/* ---------- CONTENT ---------- */
+/* ---------- CONTENT ----------
+   Each project is written like a case study: meta (role, team, tools), about, the challenge,
+   what I did, what I learned, pictures. Leave a field out and its block disappears. */
 const CONTENT = {
   email: "auliaguss@gmail.com",
-  tiktok: "https://tiktok.com/@agussyapp",
-  resumePdf: "assets/AuliaAgustina_Resume.pdf",
+  tiktok: "https://www.tiktok.com/@agussyapp",     // personal account (edu-tech)
+  ugcTiktok: "https://www.tiktok.com/@liaa.memo",  // UGC account
+  instagram: "https://www.instagram.com/auliaguss",
 
   games: [
     {
+      id: "against-the-world",
       title: "Against the World",
       kind: "Solo project",
       pitch: "Make the sound, become the animal.",
-      about: "An endless runner where a little mouse can't swim, climb, or fly on its own. Quack into the mic and it becomes a duck to cross the water; make a monkey sound to climb trees, tweet to fly. Your voice is the controller.",
-      facts: { "My role": "Everything: design, code, UI/UX, illustration, and training the sound model", "Platform": "iOS", "Built with": "SwiftUI, SpriteKit, Core ML, SoundAnalysis" },
+      meta: { "Role": "Design, code, UI/UX, illustration, and the sound model", "Team": "Solo", "Platform": "iOS", "Built with": "SwiftUI, SpriteKit, Core ML, SoundAnalysis" },
+      about: "An endless runner about a little mouse that can't swim, climb, or fly. Quack into the mic and it turns into a duck to cross the water. Make a monkey sound to climb a tree, or tweet to take off. Your voice is the controller.",
+      challenge: "Can a voice work as a game controller? The game has to recognise each sound quickly and reliably enough that a quack always means duck, mid-run, while the speed keeps going up.",
+      did: [
+        "Trained a custom animal-sound classifier and connected it with Core ML, SoundAnalysis, and AVFoundation, so the player's voice controls the game in real time.",
+        "Designed the UI/UX and illustrated every character, terrain, and obstacle.",
+        "Built the game in SwiftUI and SpriteKit: distance-based scoring with rising speed, lives, a high score, and haptic feedback.",
+      ],
       shots: [{ src: "assets/shots/atw-splash.jpg", alt: "Against the World title screen with the mouse, duck, monkey, and bird" }],
     },
     {
+      id: "woohooland",
       title: "WoohooLand",
       kind: "Team of 6",
       pitch: "Possess the staff. Take the park down.",
-      about: "A darkly whimsical isometric sandbox-puzzle game inspired by the Indonesian tumbal proyek. Ruckus, a construction worker sacrificed to keep the park standing, comes back as a spirit who can only act by possessing visitors and staff, chaining their jobs and tools into ever bigger pranks.",
-      facts: { "My role": "Programmer", "Platform": "PC", "Built with": "Unity, C#, FMOD" },
+      meta: { "Role": "Programmer", "Team": "6 people", "When": "November 2026", "Platform": "PC", "Built with": "Unity, C#, FMOD" },
+      about: "A darkly whimsical isometric sandbox-puzzle game inspired by the Indonesian tumbal proyek, the belief that a big project needs a sacrifice to keep it standing. Ruckus, the construction worker sacrificed for the park, comes back as a spirit who can't touch anything. To get even, he possesses visitors and staff and uses their bodies, jobs, and tools to pull off bigger and bigger pranks.",
+      challenge: "Possession is the only verb, so every character has to open a different door: the electrician carries the keys, the ride technician the screwdriver, and only the operator's fingerprint opens the control booth. The game gives objectives, not instructions. Players work out how by watching the park's routines.",
+      did: [
+        "Programmed the gameplay systems in Unity and C#: the possession mechanic, visitors and staff who react to what you do, and the objective system.",
+        "Built save slots with autosave, rebindable controls, and closed captions for every sound.",
+      ],
       shots: [
         { src: "assets/shots/woohooland-title.jpg", alt: "WoohooLand title screen with a hand-drawn park gate" },
         { src: "assets/shots/woohooland-possess.jpg", alt: "Possessing a visitor during the toilet prank objective" },
@@ -95,72 +119,186 @@ const CONTENT = {
       ],
     },
     {
+      id: "rawrrndry",
       title: "Rawrrndry",
       kind: "Team project, 14 days",
       pitch: "Blow on your phone to dry the laundry.",
-      about: "A cozy laundry shop run by a raptor. Scrub stains off by rubbing the screen, blow into the mic to dry clothes on the line (blow too hard and they fall), then swipe to fold them into a leaf parcel for the customer.",
-      facts: { "My role": "Developer", "Platform": "iPhone and iPad", "Built with": "SpriteKit, AVFoundation, haptics" },
+      meta: { "Role": "Developer", "Time": "14 days", "Platform": "iPhone and iPad", "Built with": "SpriteKit, AVFoundation, haptics" },
+      about: "A cozy laundry shop run by a raptor. Customers drop off their dirty clothes; you wash, dry, and fold them, then hand them back for coins.",
+      challenge: "Make chores feel physical on a phone. Each step got its own gesture: rub the screen to scrub out stains, blow into the mic to dry clothes on the line (blow too hard and they fall), and swipe to fold them into a leaf parcel.",
+      did: [
+        "Built the game logic and interactions in SpriteKit and AVFoundation: blowing into the mic, rubbing and swipe gestures, haptics, and the scenes in between.",
+        "Built the day-based levels, random customer orders, and 1 to 3 star scoring.",
+        "Added a spotlight tutorial for new players, and English and Indonesian localisation.",
+      ],
       shots: [
         { src: "assets/shots/rawrrndry-wash.jpg", alt: "Washing scene: rub the clothes to wash them clean" },
         { src: "assets/shots/rawrrndry-raptor.jpg", alt: "The raptor explaining the job in the onboarding" },
       ],
     },
     {
+      id: "rantang-maze",
       title: "Rantang Maze",
       kind: "Very Disco Game Jam 2026",
       pitch: "Bring every dish home before dinner spoils.",
-      about: "A small rantang wanders a dark maze, following the buzz of flies it can't see, collecting the ingredients of a classic Indonesian dish: nasi kucing, nasi campur, then nasi tumpeng.",
-      facts: { "My role": "Developer and illustrator", "Platform": "Web and mobile", "Built with": "Godot, GDScript" },
-      shots: [
-        { src: "assets/shots/rantang-icon.png", alt: "Pixel art rantang character", pixel: true },
-        { src: "assets/shots/rantang-itch.jpg", alt: "Rantang Maze game page on itch.io" },
+      meta: { "Role": "Developer and illustrator", "Event": "Very Disco Game Jam, September 2026", "Platform": "Web and mobile", "Built with": "Godot, GDScript" },
+      about: "A small rantang, the stacked Indonesian food carrier, wanders a dark maze collecting the dishes for dinner. It follows the buzz of flies it can't see, dodges the ones on patrol, and has to get out before the food spoils.",
+      challenge: "A game jam deadline. Three levels, one for each dish (nasi kucing, nasi campur, and nasi tumpeng), had to be designed, drawn, and shipped before the jam closed.",
+      did: [
+        "Built the maze, three levels, a 3-star rating, level select, and saved progress in Godot and GDScript.",
+        "Added a virtual joystick so it plays on phones.",
+        "Drew the pixel art and the backstory comic, and published the game on itch.io.",
       ],
-      link: null, // paste the itch.io URL here
+      shots: [
+        { src: "assets/shots/rantang-itch.jpg", alt: "Rantang Maze game page on itch.io" },
+        { src: "assets/shots/rantang-icon.png", alt: "Pixel art rantang character", pixel: true },
+      ],
+      link: null, // paste the itch.io URL here: { href: "https://…", text: "Play on itch.io" }
     },
   ],
 
   content: {
     handle: "@agussyapp",
-    stats: [
-      { value: 6000, label: "followers in 4 months", format: "k" },
-      { value: 3600000, label: "post views", format: "m" },
-      { value: 500700, label: "likes", format: "k" },
-      { value: 14.7, label: "engagement rate", format: "pct" },
+    ugcHandle: "@liaa.memo",
+    // the phone screen and the page use these two screenshots (assets/content/)
+    profileShot: { src: "assets/content/tiktok-profile.webp", alt: "TikTok profile of @agussyapp: 6,280 followers, 496.3K likes, and a grid of videos, three of them past 150K views" },
+    analyticsShot: { src: "assets/content/tiktok-analytics.webp", alt: "TikTok analytics for the last 365 days: 3.7M post views, 88.3K profile views, 509.8K likes, 2.9K comments, 24.8K shares" },
+    numbersFrom: "TikTok analytics, 6 December 2025 to 5 December 2026",
+    numbers: [
+      { value: "6,280", label: "followers" },
+      { value: "3.7M", label: "post views" },
+      { value: "509.8K", label: "likes" },
+      { value: "88.3K", label: "profile views" },
+      { value: "24.8K", label: "shares" },
+      { value: "2.9K", label: "comments" },
     ],
-    feed: [], // optional: [{ thumb: "assets/feed/1.jpg", url: "https://..." }]
+    brands: [
+      { name: "Biznet", what: "Internet and cloud provider" },
+      { name: "Dicoding", what: "Tech education for developers" },
+      { name: "MySkill", what: "Career-prep e-learning" },
+    ],
   },
 
   work: [
-    { file: "academy.swift", color: "#FFD95A", title: "Apple Developer Academy", where: "Learner, Bali. Feb 2026 to Dec 2026",
-      points: [
-        "Made 4 games across a game jam, team challenges, and a solo project, from game concept and core mechanics to a playable build.",
-        "Explored unusual player input: voice and microphone controls, possession puzzles, stories from Indonesian culture.",
-        "Ran user research and synthesis to define problems, write user stories, and prioritize features.",
-        "Worked in diverse, cross-cultural teams.",
+    {
+      id: "academy", file: "academy.swift", color: "#FFD95A",
+      title: "Apple Developer Academy", org: "Apple Developer Academy, Bali", role: "Learner", when: "Feb 2026 to Dec 2026",
+      meta: { "Role": "Learner", "Where": "Bali, Indonesia", "When": "February to December 2026", "Tools": "Swift, SwiftUI, SpriteKit, Unity, Godot, Sketch" },
+      about: "A year of designing and building iOS apps, games, and interactive prototypes in diverse, cross-cultural teams.",
+      did: [
+        "Made 4 games across a game jam, team challenges, and a solo project, each from concept and core mechanics to a playable build.",
+        "Explored unusual player input: voice and microphone controls, possession puzzles, and stories from Indonesian culture.",
+        "Ran user research and synthesis to define problems, write user stories, and prioritise features.",
       ],
-      tags: ["Swift", "SwiftUI", "SpriteKit", "Unity", "Godot", "Sketch"] },
-    { file: "big-ads.tsx", color: "#8EC5FF", title: "Big Ads, Australia", where: "Front-end developer, full time. Feb 2022 to now",
-      points: [
-        "Maintain and speed up a React app, keeping the code short, documented, and consistent for the team.",
-        "Started automated testing with Playwright.",
+      more: { panel: "games", text: "See the four games" },
+    },
+    {
+      id: "big-ads", file: "big-ads.tsx", color: "#8EC5FF",
+      title: "Buddy, at Big Ads", org: "Big Ads, Australia", role: "Front-end developer", when: "Feb 2022 to now",
+      meta: { "Role": "Front-end developer, full time", "Company": "Big Ads, Australia", "When": "February 2022 to now", "Built with": "React, TypeScript, Node sockets, Playwright" },
+      about: "Buddy is an Australian ad-tech platform for managing ads on mobile and desktop. Its optimisation cuts the budget lost on ads that nobody sees.",
+      did: [
+        "Build and maintain internal and client-facing web apps, turning UI/UX designs into responsive front-end code.",
         "Built real-time notifications with Node sockets in TypeScript.",
-        "Demo new features to tech and non-tech teams.",
-        "Style pro-skin ads and website previews for mobile and desktop.",
+        "Started automated testing with Playwright.",
+        "Style pro-skin ads so they sit well on sites like news.com.au and gumtree.com.au, on mobile and desktop.",
+        "Demo new features to tech and non-tech teams, and support colleagues and clients.",
       ],
-      tags: ["React", "TypeScript", "Playwright", "Node"] },
-    { file: "jala-translate.cs", color: "#F7A6C1", title: "Jala Translate, Singapore", where: "Junior full-stack developer, contract. Jun 2021 to Dec 2021",
-      points: [
-        "Learned Angular and Entity Framework on the job and cut the bug backlog by 55% in 4 months.",
-        "Fixed a server-side bug that had taken the server down for up to 3,000 users.",
-        "Kept the product alive as the solo developer for 2 months and shipped on deadline.",
+      learned: [
+        "A product has to be maintained, not just built. Upgrading a library can break the app, and handling that has taught me a lot.",
+        "Writing documentation and flowcharts has become a habit.",
+        "Front-end work taught me to start from what users need, so that people who aren't into tech still understand every feature.",
       ],
-      tags: ["Angular", "C#", "ASP.NET Core", "Azure"] },
-    { file: "webhade.jsx", color: "#7FD6A8", title: "Webhade Creative", where: "React Native developer intern. Sep 2020 to Dec 2020",
-      points: [
-        "Built a React Native app with a Laravel REST API so small businesses could manage products and billing.",
+      shots: [
+        { src: "assets/work/buddy-deals.jpg", alt: "Buddy dashboard: a grid of ad deals with thumbnails and status" },
+        { src: "assets/work/buddy-notifications.jpg", alt: "Real-time notifications panel" },
+        { src: "assets/work/buddy-savings.jpg", alt: "Volume discount savings statements" },
+        { src: "assets/work/buddy-proskin.jpg", alt: "Pro-skin ad preview wrapped around a news site" },
+      ],
+    },
+    {
+      id: "jala", file: "jala-translate.cs", color: "#F7A6C1",
+      title: "Jala Translate", org: "Jala Translate, Singapore", role: "Junior full-stack developer (contract)", when: "Jun 2021 to Dec 2021",
+      meta: { "Role": "Junior full-stack developer, contract", "Company": "Jala Translate, Singapore", "When": "June to December 2021", "Built with": "Angular, TypeScript, C#, Entity Framework, Azure" },
+      about: "Jala Translate, under Potato Productions in Singapore, connects clients with professional translators. The Google Translate API writes a first draft, and translators review it line by line.",
+      did: [
+        "Built the admin and client web apps, including the CRUD APIs, database schemas, and relationships behind them.",
+        "Planned how the front end, back end, and database work together.",
+        "Added email and real-time in-app notifications.",
+        "Tested across devices and browsers with BrowserStack.",
+        "Cut the bug backlog by 55% in four months.",
+      ],
+      challenge: "Four months in, the lead developer resigned and I took over the front end, the back end, and the servers. The hardest moment was a server-side bug that took production down for up to 3,000 users. I had never used this stack before. I learned it in under a month while shipping, then ran the product alone for two more months and met the deadline.",
+      learned: ["Nothing is impossible, as long as you have the grit and discipline."],
+      story: {
+        title: "How I got this job",
+        text: [
+          "Jala was my first remote job, straight out of high school. I had applied to hundreds of companies abroad and only a few replied, so when the coding test came, I gave it everything.",
+          "The photo is my setup before the job. I walked for hours to save 5,000 rupiah, sometimes couldn't afford internet, and once slept in my school's extracurricular room, in secret, just to download Visual Studio and Unity.",
+          "The job meant an English-speaking, fast-paced team, with new features and bugs every day. It taught me time management, thinking a few steps ahead, and solving problems efficiently, in code and outside it.",
+        ],
+        img: "assets/work/jala-setup.jpg", cap: "My setup, 2018 to 2021",
+      },
+      quote: { text: "You learn and code fast. I've never seen a junior dev like you!", by: "Deric, project lead" },
+      shots: [
+        { src: "assets/work/jala-mobile.jpg", alt: "Jala Translate client site on a phone: Translate your contract" },
+        { src: "assets/work/jala-offer.jpg", alt: "Email: a translator's offer for your project" },
+        { src: "assets/work/jala-review.jpg", alt: "Review and download: rating a translator" },
+        { src: "assets/work/jala-admin.jpg", alt: "Admin portal: rewards table" },
+        { src: "assets/work/jala-terms.jpg", alt: "Admin portal: adding dictionary terms in Chinese and English" },
+      ],
+    },
+    {
+      id: "webhade", file: "webhade.jsx", color: "#7FD6A8",
+      title: "Webhade Creative", org: "Webhade Creative", role: "React Native developer intern", when: "Sep 2020 to Dec 2020",
+      meta: { "Role": "React Native developer, intern", "When": "September to December 2020", "Built with": "React Native, Laravel, Mailgun, BuilderX" },
+      about: "An app that lets small businesses manage their products and billing.",
+      did: [
+        "Prototyped the app in BuilderX, including the logic inside it.",
+        "Built the React Native front end and a Laravel REST API back end.",
         "Added transactional email with Mailgun and one-tap WhatsApp messages to customers.",
+        "Worked with the other developers through GitLab and Trello.",
       ],
-      tags: ["React Native", "Laravel", "Mailgun"] },
+      shots: [{ src: "assets/archive/webhade.jpg", alt: "Screens from the small-business app", fit: "contain" }],
+    },
+  ],
+
+  side: [
+    {
+      id: "rev-it", file: "rev-it.js", color: "#C9B8FF",
+      title: "Rev! It", kind: "Personal group project",
+      meta: { "Role": "Built the whole site and redesigned its components", "Time": "1 week", "Built with": "HTML, CSS, JavaScript, AOS, GSAP" },
+      about: "A movie review site for talking about films. Its features behave like a real API but run on local storage and dummy data. I made it to learn more about data structures and to try GSAP.",
+      did: [
+        "Built the site from scratch and redesigned most of the key parts of the original concept.",
+        "Designed the whole user flow, the required fields, and every interactive element.",
+        "Built watch lists, likes, favourites, spoiler filters, and threaded forum replies.",
+      ],
+      learned: [
+        "Data structure: modelling movies, users, and forums so every create, read, update, and delete stays clean and easy to work with.",
+        "Animation: scroll and motion with AOS and GSAP.",
+        "Speed: one week meant prioritising features and taking a working product from concept to completion.",
+      ],
+      link: { href: "https://revit-site.vercel.app/pages/login.html", text: "Open Rev! It" },
+      shots: [
+        { src: "assets/work/revit-trending.jpg", alt: "Rev! It home: trending movies and popular forums" },
+        { src: "assets/work/revit-film.jpg", alt: "A film page with forums and a spoiler filter" },
+        { src: "assets/work/revit-watched.jpg", alt: "Films grid with add to watched buttons" },
+        { src: "assets/work/revit-thread.jpg", alt: "A forum thread with replies" },
+      ],
+    },
+    {
+      id: "sepia", file: "sepia.jsx", color: "#9ED9C3",
+      title: "SEPIA landing page", kind: "Group project for Kemendikbud",
+      meta: { "Role": "Front-end developer and designer", "Time": "2 weeks", "Built with": "Figma, React", "For": "Kemendikbud" },
+      about: "SEPIA (Sistem Elektronik Pengajuan Infrastruktur dan Aplikasi) lets Indonesian teachers submit funding requests, such as Dana BOS school operational funds, to the government.",
+      did: [
+        "Designed the landing page in Figma from scratch, on a tight deadline.",
+        "Built it in React, with light animation to keep the UI clean.",
+      ],
+      learned: ["Designing in Figma: choosing a colour scheme and collecting inspiration from other sites."],
+      shots: [{ src: "assets/work/sepia.jpg", alt: "SEPIA landing page with the Kupas SPBE carousel" }],
+    },
   ],
 
   archive: [
@@ -169,8 +307,29 @@ const CONTENT = {
     { img: "assets/archive/bola.jpg", title: "Football schedule PWA", meta: "2020, REST API" },
     { img: "assets/archive/noteapp.jpg", title: "To-do app", meta: "2021, Android, Java" },
     { img: "assets/archive/polisi.jpg", title: "Police task manager", meta: "2019, PHP" },
-    { img: "assets/archive/webhade.jpg", title: "Business app", meta: "2020, React Native, team" },
     { img: "assets/archive/gogreen.jpg", title: "Go Green website", meta: "2020, pure CSS" },
+  ],
+
+  books: {
+    // the two published books (children's short stories)
+    written: [
+      { title: "Sahabat Penghafal Al Quran", cover: "assets/books/peci-sahabat-penghafal.webp" },
+      { title: "Bisakah Aku Sepertimu?", cover: "assets/books/peci-bisakah-aku.webp" },
+    ],
+  },
+
+
+  // snapshots from instagram.com/auliaguss (posts and highlights), cropped to 4:5.
+  // Each note describes that one photo; keep it under ~23 characters so it fits the polaroid
+  hobbies: [
+    { img: "assets/hobbies/drawing.webp", title: "Drawing", note: "Ice cream in watercolor" },
+    { img: "assets/hobbies/photoshop-elephant.webp", title: "Photoshop", note: "An elephant on a phone" },
+    { img: "assets/hobbies/violin.webp", title: "Violin", note: "Learning a new song" },
+    { img: "assets/hobbies/digital-drawing.webp", title: "Digital drawing", note: "Done in three days" },
+    { img: "assets/hobbies/cake.webp", title: "Cake decorating", note: "From a workshop" },
+    { img: "assets/hobbies/guitar.webp", title: "Guitar", note: "Week 3 of learning" },
+    { img: "assets/hobbies/photoshop-space.webp", title: "Photoshop", note: "Added the night sky" },
+    { img: "assets/hobbies/piano.webp", title: "Piano", note: "Just playing around" },
   ],
 };
 
@@ -179,147 +338,256 @@ const CONTENT = {
    ========================================================= */
 
 const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isMobile = () => matchMedia("(max-width: 760px)").matches;
+const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? 0 : ms));
+const root = document.documentElement;
 
 const ARROW = '<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M38 4C26 2 12 6 6 18M6 18l-1-8M6 18l8-2"/></svg>';
-const PANEL_NAMES = { games: "games", content: "content", code: "code and work", stories: "stories", cv: "résumé" };
-const TRAY = ["games", "content", "code", "stories", "cv"];
+const SECTION_NAMES = { games: "Games", content: "Content", code: "Code and work", books: "Books", hobbies: "Hobbies" };
+const ORDER = ["games", "content", "code", "books", "hobbies"];
+const ALIASES = { stories: "books" }; // old links keep working
+const sectionFrom = (hash) => { const h = hash.replace(/^#/, ""); return SCREENS[ALIASES[h] || h] ? ALIASES[h] || h : null; };
+
+/* every game's screenshots, in order: the console screen cycles through them */
+const SHOTS = CONTENT.games.flatMap((g, gi) => g.shots.map((s) => ({ ...s, gi })));
 
 /* ---------- What's shown on each object's screen(s) ----------
-   One string per screen. These are always on the desk (small and out of focus);
-   zooming in makes them readable and clickable. */
+   One string per screen. Once you open an object it becomes the page header,
+   so its screen is a title card; the details are on the paper below. */
 const SCREENS = {
   games() {
-    const g = CONTENT.games;
     return [`
-    <div class="gs">
-      <div class="gs-list">
-        <h2 class="gs-title" id="title-games">Games</h2>
-        <ul role="list">
-          ${g.map((x, i) => `<li><button class="cart" data-game="${i}" aria-pressed="${i === 0}"><b>${esc(x.title)}</b><span>${esc(x.kind)}</span></button></li>`).join("")}
-        </ul>
-        <p class="gs-hint">arrow keys or the d-pad. B goes back to the desk</p>
-      </div>
-      <div class="gs-main" data-game-screen aria-live="polite"></div>
+    <div class="gs" data-game-screen>
+      <h2 class="sr" id="title-games">Games</h2>
+      ${SHOTS.map((s, k) => `<img class="gs-shot${s.pixel ? " pixel" : ""}${k ? "" : " on"}" src="${s.src}" alt="${esc(s.alt)}">`).join("")}
     </div>`];
   },
 
   content() {
     const c = CONTENT.content;
-    const tiles = c.feed.length
-      ? c.feed.map((f) => `<a href="${esc(f.url)}" target="_blank" rel="noopener"><img src="${esc(f.thumb)}" alt=""></a>`).join("")
-      : Array.from({ length: 9 }, () => `<div aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 2l9 5-9 5z" fill="currentColor"/></svg></div>`).join("");
     return [`
-    <div class="tt">
-      <div class="tt-notch" aria-hidden="true"></div>
-      <div class="profile"><div class="avatar" aria-hidden="true">A</div><div><h2 id="title-content">${esc(c.handle)}</h2><span>edu-tech, explained simply</span></div></div>
-      <p class="tt-bio">Short videos that explain technology in plain words. 60 posts, around 60K views each.</p>
-      <div class="stats">${c.stats.map((s) => `<div class="stat"><b data-count="${s.value}" data-format="${s.format}">${fmt(s.value, s.format)}</b><span>${esc(s.label)}</span></div>`).join("")}</div>
-      <div class="tt-card"><h3>Brands I've made videos with</h3><ul><li><b>Biznet</b> internet and cloud</li><li><b>Dicoding</b> tech education for developers</li><li><b>MySkill</b> career-prep e-learning</li></ul></div>
-      <div class="tt-card pink"><h3>UGC creator</h3><p>Find Me Creator, July 2026. Two videos a day, every day.</p></div>
-      <div class="feed">${tiles}</div>
-      <a class="tt-cta" href="${CONTENT.tiktok}" target="_blank" rel="noopener">Watch on TikTok</a>
-    </div>`];
+    <h2 class="sr" id="title-content">Content</h2>
+    <a class="tt" href="${CONTENT.tiktok}" target="_blank" rel="noopener" aria-label="Open ${esc(c.handle)} on TikTok"><img src="${c.profileShot.src}" alt="${esc(c.profileShot.alt)}"></a>`];
   },
 
   code() {
+    const files = [...CONTENT.work, ...CONTENT.side].map((w) => `<button class="file" style="--c:${w.color}" data-jump="code-${w.id}">${esc(w.file)}</button>`).join("")
+      + `<button class="file" style="--c:#D9D9D3" data-jump="code-archive">archive/</button>`;
     return [`
     <div class="window">
       <div class="window-bar"><i></i><i></i><i></i><span>~/aulia/work</span></div>
-      <nav class="files" aria-label="Work history">
-        <h2 class="sr" id="title-code">Code and work</h2>
-        <p>experience</p>
-        ${CONTENT.work.map((w, i) => `<button class="file" style="--c:${w.color}" data-file="${i}" aria-pressed="${i === 1}">${esc(w.file)}</button>`).join("")}
-        <p>older projects</p>
-        <button class="file" style="--c:#C9B8FF" data-file="archive" aria-pressed="false">archive/ 2019–2021</button>
-      </nav>
-      <div class="editor" data-editor aria-live="polite"></div>
+      <nav class="files" aria-label="Jump to a project">${files}</nav>
+      <div class="editor">
+        <h2 id="title-code">Code and work</h2>
+        <p class="where">Front-end developer since 2020<span class="caret" aria-hidden="true"></span></p>
+      </div>
     </div>`];
   },
 
-  stories() {
+  books() {
+    return CONTENT.books.written.map((w, i) => `
+    ${i ? "" : '<h2 class="sr" id="title-books">Books</h2>'}
+    <div class="page-cover">
+      <button class="cover" data-jump="books-covers" style="--t:${i ? 3 : -3}deg" aria-label="${esc(w.title)}"><img src="${w.cover}" alt=""></button>
+    </div>`);
+  },
+
+  hobbies() {
+    const h = CONTENT.hobbies[0];
     return [`
-    <div class="page">
-      <h2 id="title-stories">Stories</h2>
-      <p class="scribble">before games, I wrote for kids</p>
-      <div class="story"><h3>Janji Waktu</h3><span class="pub">Indiva Media Kreasi, 2016–2018</span><p>My first published story. It ended up as the blurb on the back of the book.</p></div>
-      <div class="story"><h3>Aku atau Mereka?</h3><span class="pub">Indiva Media Kreasi</span><p>A short story about an orphan living with a disability.</p></div>
-      <p class="margin-note">what I learned: say something meaningful without lecturing</p>
-      <button class="btn pager" data-page="1">Turn the page</button>
-    </div>`, `
-    <div class="page">
-      <div class="story"><h3>Two children's books</h3><span class="pub">PT Mizan Publika, 2017</span><p>One about the Go Green movement, one about generosity, for one of Indonesia's best-known publishers.</p></div>
-      <p class="margin-note">written in 8th grade, three weeks each</p>
-      <div class="story"><h3>Now</h3><p>The stories live inside games. WoohooLand is built on Indonesian folklore, and Rantang Maze on the food at our dinner table.</p></div>
-      <div class="page-actions"><button class="btn pager" data-page="0">Back a page</button><button class="btn" data-panel="games">Play the games</button></div>
+    <button class="hob-photo" data-hob="1" aria-label="Next photo"><img src="${esc(h.img)}" alt="" data-hob-img></button>`, `
+    <div class="hob-cap">
+      <h2 class="sr" id="title-hobbies">Hobbies</h2>
+      <p class="hob-title" data-hob-title aria-live="polite">${esc(h.title)}</p>
+      <p class="hob-note" data-hob-note>${esc(h.note)}</p>
+      <div class="hob-nav"><button data-hob="-1" aria-label="Previous photo">‹</button><span data-hob-count>1 / ${CONTENT.hobbies.length}</span><button data-hob="1" aria-label="Next photo">›</button></div>
     </div>`];
   },
-
-  cv() { return [cvHTML("title-cv")]; },
 };
 
-function cvHTML(titleId) {
-  const row = (when, title, text) => `<div class="cv-row"><div class="when">${when}</div><div><b>${title}</b>${text ? `<p>${text}</p>` : ""}</div></div>`;
+/* ---------- The paper: one page per section ---------- */
+const list = (items) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+
+function paperHead(title, lede, note) {
   return `
-  <article class="cv">
-    <header class="cv-head">
-      <div><h2 id="${titleId}">Aulia Agustina</h2><p>Game designer and developer. Bandung, Indonesia. <a href="mailto:${CONTENT.email}">${CONTENT.email}</a></p></div>
-      <div class="cv-actions"><a class="btn btn-ink" href="${CONTENT.resumePdf}" download>Download PDF</a><button class="btn" data-print>Print</button></div>
+  <header class="paper-head">
+    <h1 id="paper-title">${esc(title)}</h1>
+    ${note ? `<p class="paper-note" aria-hidden="true">${esc(note)}</p>` : ""}
+    <p class="paper-lede">${lede}</p>
+  </header>`;
+}
+
+function gallery(shots) {
+  if (!shots || !shots.length) return "";
+  const rest = shots.length - 1;
+  return `<div class="gallery" data-rest="${rest}">${shots.map((s) => `
+    <figure${s.fit === "contain" || s.pixel ? ' class="contain"' : ""}><img src="${s.src}" alt="${esc(s.alt)}" loading="lazy"${s.pixel ? ' style="image-rendering: pixelated"' : ""}></figure>`).join("")}
+  </div>`;
+}
+
+function caseStudy(c, section) {
+  const meta = c.meta ? `<dl class="case-meta">${Object.entries(c.meta).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : "";
+  const cols = [
+    c.challenge ? `<div><h4>The challenge</h4><p>${esc(c.challenge)}</p></div>` : "",
+    c.did ? `<div><h4>What I did</h4>${list(c.did)}</div>` : "",
+  ].filter(Boolean);
+  const link = c.link ? `<a class="btn" href="${esc(c.link.href)}" target="_blank" rel="noopener">${esc(c.link.text)}</a>` : "";
+  const more = c.more ? `<a class="btn" href="#${c.more.panel}" data-panel="${c.more.panel}">${esc(c.more.text)}</a>` : "";
+  return `
+  <section class="case" id="${section}-${c.id}" data-sub="${esc(c.title)}" aria-labelledby="${section}-${c.id}-t">
+    <header class="case-head">
+      <h3 id="${section}-${c.id}-t">${esc(c.title)}</h3>
+      ${c.pitch || c.kind ? `<p class="case-pitch">${esc(c.pitch || c.kind)}</p>` : ""}
     </header>
-    <h3>Games</h3>
-    ${CONTENT.games.map((g) => row(esc(g.kind), esc(g.title), `${esc(g.facts["My role"])}. ${esc(g.facts["Built with"])}.`)).join("")}
-    <h3>Experience</h3>
-    ${CONTENT.work.map((w) => row(esc(w.where.split(". ").slice(1).join(". ")), `${esc(w.title)}, ${esc(w.where.split(".")[0])}`, esc(w.points[0]))).join("")}
-    <h3>Content and writing</h3>
-    ${row("Feb 2026 to now", "Edu-tech creator on TikTok", "6,000 followers in 4 months, 3.6M views, 14.7% engagement. Videos with Biznet, Dicoding, and MySkill.")}
-    ${row("Jul 2026", "UGC creator, Find Me Creator", "Two videos a day.")}
-    ${row("2016 to 2018", "Children's author, Indiva and Mizan", "Two short stories and two children's books.")}
-    <h3>Education</h3>
-    ${row("2025 to now", "Universitas Terbuka, data science", "GPA 3.5")}
-    ${row("2018 to 2021", "SMK Negeri 4 Bandung, software engineering", "C#, C++, Java, PHP, OOP, Laravel.")}
-    <h3>Tools</h3>
-    <div class="cv-skills">${["Unity", "Godot", "SpriteKit", "SwiftUI", "C#", "Swift", "GDScript", "React", "TypeScript", "Core ML", "FMOD", "Sketch"].map((t) => `<span>${t}</span>`).join("")}</div>
-  </article>`;
+    ${meta}
+    ${gallery(c.shots)}
+    <p class="case-about">${esc(c.about)}</p>
+    ${cols.length ? `<div class="case-cols${cols.length === 1 ? " one" : ""}">${cols.join("")}</div>` : ""}
+    ${c.learned ? `<div class="case-learned"><h4>What I learned</h4>${c.learned.length > 1 ? list(c.learned) : `<p>${esc(c.learned[0])}</p>`}</div>` : ""}
+    ${c.story ? `
+    <div class="story">
+      <div><h4>${esc(c.story.title)}</h4>${c.story.text.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+      <figure><img src="${c.story.img}" alt="" loading="lazy"><figcaption>${esc(c.story.cap)}</figcaption></figure>
+    </div>` : ""}
+    ${c.quote ? `<blockquote class="quote"><p>“${esc(c.quote.text)}”</p><footer>${esc(c.quote.by)}</footer></blockquote>` : ""}
+    ${link || more ? `<p class="case-actions">${link}${more}</p>` : ""}
+  </section>`;
+}
+
+const PAGES = {
+  games() {
+    return paperHead("Games",
+      "Four games made in 2026, from a game jam entry to a solo build. Most of them try an unusual way to play: your voice, your breath, or somebody else's body.",
+      "made at the Apple Developer Academy")
+      + CONTENT.games.map((g) => caseStudy(g, "games")).join("");
+  },
+
+  content() {
+    const c = CONTENT.content;
+    return paperHead("Content",
+      `I explain technology in plain words on TikTok as <a href="${CONTENT.tiktok}" target="_blank" rel="noopener">${esc(c.handle)}</a>. I started in February 2026 and grew the account to 6,000 followers in four months.`,
+      "60 posts, around 60K views each")
+      + `
+      <section class="case" id="content-numbers" data-sub="The numbers" aria-labelledby="content-numbers-t">
+        <h3 id="content-numbers-t">The numbers</h3>
+        <p class="case-pitch">${esc(c.numbersFrom)}</p>
+        <div class="numbers">${c.numbers.map((n) => `<div><b>${esc(n.value)}</b><span>${esc(n.label)}</span></div>`).join("")}</div>
+        <div class="screenshots">${[c.profileShot, c.analyticsShot].map((x) => `<figure><img src="${x.src}" alt="${esc(x.alt)}" loading="lazy"></figure>`).join("")}</div>
+        <p class="case-actions"><a class="btn btn-ink" href="${CONTENT.tiktok}" target="_blank" rel="noopener">Watch ${esc(c.handle)} on TikTok</a></p>
+      </section>
+      <section class="case" id="content-brands" data-sub="Brand work" aria-labelledby="content-brands-t">
+        <h3 id="content-brands-t">Brand work</h3>
+        <p class="case-about">I've made videos with three brands, tailored to an edu-tech audience, to raise awareness of their products and e-learning programmes.</p>
+        <ul class="brands">${c.brands.map((b) => `<li><b>${esc(b.name)}</b><span>${esc(b.what)}</span></li>`).join("")}</ul>
+      </section>
+      <section class="case" id="content-ugc" data-sub="UGC creator" aria-labelledby="content-ugc-t">
+        <h3 id="content-ugc-t">UGC creator</h3>
+        <dl class="case-meta"><div><dt>Where</dt><dd>Find Me Creator</dd></div><div><dt>When</dt><dd>July 2026</dd></div><div><dt>Output</dt><dd>2 videos a day</dd></div><div><dt>Account</dt><dd>${esc(c.ugcHandle)}</dd></div></dl>
+        <p class="case-about">Produced and uploaded two user-generated videos every day, on a consistent daily schedule.</p>
+        <p class="case-actions"><a class="btn btn-ink" href="${CONTENT.ugcTiktok}" target="_blank" rel="noopener">Watch ${esc(c.ugcHandle)} on TikTok</a></p>
+      </section>`;
+  },
+
+  code() {
+    return paperHead("Code and work",
+      "I've been writing front-end code professionally since 2020: four years at an ad-tech company in Australia, a contract in Singapore, and a React Native internship before that.",
+      "started coding at 15")
+      + CONTENT.work.map((w) => caseStudy(w, "code")).join("")
+      + `<h2 class="paper-part">Side projects</h2>`
+      + CONTENT.side.map((w) => caseStudy(w, "code")).join("")
+      + `
+      <section class="case" id="code-archive" data-sub="Archive" aria-labelledby="code-archive-t">
+        <h3 id="code-archive-t">Archive</h3>
+        <p class="case-pitch">School and early freelance projects, 2019 to 2021</p>
+        <div class="archive">${CONTENT.archive.map((a) => `<figure><img src="${a.img}" alt="" loading="lazy"><figcaption><b>${esc(a.title)}</b><span>${esc(a.meta)}</span></figcaption></figure>`).join("")}</div>
+      </section>`;
+  },
+
+  books() {
+    return paperHead("Books",
+      "I wrote and published two children's short stories (cerpen) about kindness, generosity, and helping others. Writing them taught me to shape a meaningful message for children in an engaging way, and reader feedback showed me how a story can inspire others and bring them something of value.")
+      + `<div class="covers" id="books-covers">${CONTENT.books.written.map((w, i) => `<figure style="--t:${i ? 2 : -2}deg"><img src="${w.cover}" alt="Cover of ${esc(w.title)}" loading="lazy"></figure>`).join("")}</div>`;
+  },
+
+  hobbies() {
+    return paperHead("Hobbies", "A few snapshots of what I do away from the desk.")
+      + `<div class="polaroids">${CONTENT.hobbies.map((h, i) => `
+        <figure style="--t:${[-3, 2, -1.5, 3][i % 4]}deg"><img src="${esc(h.img)}" alt="" loading="lazy"><figcaption><b>${esc(h.title)}</b><span>${esc(h.note)}</span></figcaption></figure>`).join("")}
+      </div>`;
+  },
+};
+
+function nextUp(name) {
+  const next = ORDER[(ORDER.indexOf(name) + 1) % ORDER.length];
+  const o = DESK.find((d) => d.panel === next && d.screens);
+  return `
+  <nav class="paper-next" aria-label="Keep reading">
+    <a href="#${next}" data-panel="${next}"><img src="${o.img}" alt=""><span><small>Next up</small>${SECTION_NAMES[next]}</span></a>
+    <button class="btn" data-close>Back to the desk</button>
+  </nav>`;
 }
 
 /* ---------- Render desk ---------- */
 const desk = $("#desk");
 const stage = $("#stage");
-const HERO = {}; // section name -> the object that holds it
+const sheet = $("#sheet");
+const paper = $("#paper");
+const rail = $("#rail");
+const HERO = {}; // section name -> the object that opens it
+const def = (obj) => DESK.find((d) => d.id === obj.dataset.obj);
 
 function renderDesk() {
   DESK.forEach((o, i) => {
-    const el = document.createElement(o.poke ? "button" : "div");
-    el.className = "obj" + (o.screens ? " live" : "") + (o.panel || o.poke ? "" : " is-deco") + (o.mobileHide ? " m-hide" : "");
+    const el = document.createElement(o.coffee || o.tool ? "button" : "div");
+    el.className = "obj" + (o.screens ? " live" : "") + (o.panel || o.coffee || o.tool ? "" : " is-deco") + (o.mobileHide ? " m-hide" : "");
     el.dataset.obj = o.id;
     el.style.cssText = `--x:${o.x}%;--y:${o.y}%;--w:${o.w}%;--r:${o.r}deg;--z:${o.z || 2};--delay:${0.15 + i * 0.07}s;--ratio:${o.ratio};--depth:${4 + (o.z || 2) * 3};`
       + (o.mobile ? `--order:${o.mobile.order};--mw:${o.mobile.mw || "80%"};${o.mobile.span ? "--mcol:1 / -1;" : ""}` : "");
-    if (o.poke) { el.type = "button"; el.dataset.poke = ""; el.setAttribute("aria-label", o.alt); }
+    if (o.coffee) { el.type = "button"; el.dataset.coffee = ""; el.setAttribute("aria-label", "Cup of coffee. Drag it, then let go to spill it"); }
+    if (o.tool) {
+      el.type = "button"; el.dataset.tool = o.tool;
+      el.setAttribute("aria-label", o.tool === "pencil" ? "Pencil. Drag it to doodle on the desk" : "Eraser. Drag it over a doodle to rub it out");
+    }
 
     const html = o.screens ? SCREENS[o.panel]() : [];
     el.innerHTML = `
       <div class="art">
         <img class="frame" src="${o.img}" alt="" draggable="false">
-        ${(o.screens || []).map((s, n) => `<div class="screen" data-screen="${n}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%;${s.radius ? `border-radius:${s.radius};` : ""}"><div class="screen-in" tabindex="-1" inert>${html[n] || ""}</div></div>`).join("")}
-        ${(o.buttons || []).map((b) => `<button class="ctl" data-ctl="${b.act}" aria-label="${{ up: "Previous game", down: "Next game", left: "Previous screenshot", right: "Next screenshot", a: "Next screenshot", b: "Back to the desk" }[b.act]}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%" inert></button>`).join("")}
+        ${o.liquid ? `<img class="swirl" src="${o.swirl}" alt="" draggable="false" style="left:${o.liquid.x}%;top:${o.liquid.y}%;width:${o.liquid.w}%;height:${o.liquid.h}%">` : ""}
+        ${(o.screens || []).map((s, n) => `<div class="screen" data-screen="${n}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%;${s.radius ? `border-radius:${s.radius};` : ""}${s.clip ? `clip-path:${s.clip};` : ""}"${s.inset ? ` data-inset="${s.inset}"` : ""}><div class="screen-in" inert>${html[n] || ""}</div></div>`).join("")}
+        ${(o.buttons || []).map((b) => `<button class="ctl" data-ctl="${b.act}" aria-label="${{ up: "Previous screenshot", down: "Next screenshot", left: "Previous screenshot", right: "Next screenshot", a: "Read about this game", b: "Back to the desk" }[b.act]}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%" inert></button>`).join("")}
       </div>
-      ${o.panel ? `<button class="obj-hit" data-panel="${o.panel}" aria-label="Zoom in on the ${o.alt.toLowerCase()}: ${PANEL_NAMES[o.panel]}"></button>` : ""}
+      ${o.panel ? `<button class="obj-hit" data-panel="${o.panel}" aria-label="Open the ${o.alt.toLowerCase()}: ${SECTION_NAMES[o.panel]}"></button>` : ""}
       ${o.label ? `<span class="label${o.flip ? " flip" : ""}" style="--lx:${o.lx}%;--ly:${o.ly}%;--lr:${o.lr || 0}deg">${o.flip ? ARROW : ""}<span>${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</span></span>` : ""}`;
     stage.appendChild(el);
     if (o.panel && o.screens && !HERO[o.panel]) HERO[o.panel] = el;
   });
-  selectGame(0);
-  openFile(1);
+  showShot(0);
 }
 
-function renderTray() {
-  $("#tray").innerHTML = `<button class="tray-back" data-close aria-label="Back to desk"><span class="long">Back to desk</span><span class="short">Desk</span></button>`
-    + TRAY.map((p) => {
-      const o = DESK.find((d) => d.panel === p && d.screens);
-      return `<button class="tray-item" data-panel="${p}" aria-label="Zoom in on the ${o.alt.toLowerCase()}: ${PANEL_NAMES[p]}"><img src="${o.img}" alt=""><span>${esc(o.label)}</span></button>`;
-    }).join("");
+/* the section list on the left (a bar along the bottom on phones) */
+function renderRail() {
+  rail.innerHTML = `
+    <button class="rail-back" data-close><span class="long">Back to desk</span><span class="short">Desk</span></button>
+    <ul class="rail-list" role="list">
+      ${ORDER.map((p) => {
+        const o = DESK.find((d) => d.panel === p && d.screens);
+        return `<li data-rail="${p}"><a class="rail-link" href="#${p}" data-panel="${p}"><img src="${o.img}" alt=""><span>${SECTION_NAMES[p]}</span></a><ul class="rail-sub" role="list"></ul></li>`;
+      }).join("")}
+    </ul>`;
+}
+function renderRailSubs(name) {
+  $$(".rail-sub", rail).forEach((u) => { u.innerHTML = ""; });
+  const ul = rail.querySelector(`[data-rail="${name}"] .rail-sub`);
+  ul.innerHTML = $$("[data-sub]", paper).map((s) => `<li><a href="#${name}" data-jump="${s.id}" aria-current="false">${esc(s.dataset.sub)}</a></li>`).join("");
+}
+function syncRail() {
+  $$(".rail-link", rail).forEach((a) => {
+    if (a.dataset.panel === current) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
 }
 
 /* ---------- Geometry ----------
@@ -336,60 +604,65 @@ function objAngle(obj) {
   const [a, b] = m.slice(7, -1).split(",").map(parseFloat);
   return Math.atan2(b, a);
 }
-/* centre (desk coords) and size of a region (the whole drawing, a screen, a page) */
-function region(obj, el) {
-  const o = deskOffset(obj);
-  const cx0 = o.x + obj.offsetWidth / 2, cy0 = o.y + obj.offsetHeight / 2;
-  let vx = 0, vy = 0;
-  if (el !== obj) {
-    let x = 0, y = 0;
-    for (let n = el; n && n !== obj; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
-    vx = x + el.offsetWidth / 2 - obj.offsetWidth / 2;
-    vy = y + el.offsetHeight / 2 - obj.offsetHeight / 2;
-  }
+/* centre (desk coords) and size of the part of the drawing the header frames */
+function region(obj) {
+  const o = def(obj), art = obj.querySelector(".art");
+  const f = (isMobile() && o.mhead) || o.head || { x: 0, y: 0, w: 1, h: 1 };
+  const d = deskOffset(obj);
+  const cx0 = d.x + obj.offsetWidth / 2, cy0 = d.y + obj.offsetHeight / 2;
+  const vx = art.offsetLeft + (f.x + f.w / 2) * art.offsetWidth - obj.offsetWidth / 2;
+  const vy = art.offsetTop + (f.y + f.h / 2) * art.offsetHeight - obj.offsetHeight / 2;
   const t = objAngle(obj);
   return {
     cx: cx0 + vx * Math.cos(t) - vy * Math.sin(t),
     cy: cy0 + vx * Math.sin(t) + vy * Math.cos(t),
-    w: el.offsetWidth, h: el.offsetHeight, deg: (t * 180) / Math.PI,
+    w: art.offsetWidth * f.w, h: art.offsetHeight * f.h, deg: (t * 180) / Math.PI,
   };
 }
+const railWidth = () => (isMobile() ? 0 : innerWidth >= 1100 ? 248 : 96);
+const headHeight = () => (isMobile() ? Math.round(innerHeight * 0.42) : Math.round(Math.min(Math.max(innerHeight * 0.56, 330), 640)));
+/* the box the opened object is framed in: the top of the screen, above the paper */
 function viewport() {
-  const m = isMobile(), pad = m ? 10 : 28, tray = m ? 74 : 96;
-  return { x: pad, y: pad, w: innerWidth - pad * 2, h: innerHeight - tray - pad * 2 };
+  const m = isMobile(), side = railWidth(), top = m ? 14 : 30, gap = m ? 20 : 30;
+  const w = Math.min(innerWidth - side - (m ? 24 : 96), 900);
+  return { x: side + (innerWidth - side - w) / 2, y: top, w, h: headHeight() - top - gap };
 }
-/* which part of the object the camera frames */
-function focusEl(obj, page = 0) {
-  const o = DESK.find((d) => d.id === obj.dataset.obj);
-  if (isMobile() && o.phoneFit === "screen") return obj.querySelector(".screen");
-  if (isMobile() && o.phoneFit === "pages") return obj.querySelectorAll(".screen")[page];
-  return obj.querySelector(".art");
-}
-const turned = (obj) => isMobile() && !!DESK.find((d) => d.id === obj.dataset.obj).phoneTurn;
-const zoomFor = (r, turn) => {
-  const v = viewport(), w = turn ? r.h : r.w, h = turn ? r.w : r.h;
-  return Math.min(v.w / w, v.h / h);
-};
+const zoomFor = (r) => { const v = viewport(); return Math.min(v.w / r.w, v.h / r.h); };
 
-/* Lay each screen's content out at exactly the size it will have on screen when zoomed in,
-   then shrink it onto the drawing. Zoomed in, it's back at 1:1: sharp and readable. */
+/* The ID card is laid out in real pixels, so on smaller screens it takes up more of the desk.
+   Keep the book that sits under it just clear of it. */
+function fitDesk() {
+  const card = $(".idcard"), book = stage.querySelector('[data-obj="notebook"]');
+  if (!card || !book || isMobile()) return;
+  const y = DESK.find((o) => o.id === "notebook").y;
+  const cardBottom = ((card.offsetTop + card.offsetHeight) / stage.offsetHeight) * 100;
+  book.style.setProperty("--y", Math.max(y, cardBottom + 4.5).toFixed(2) + "%");
+}
+
+/* Lay each screen's content out at exactly the size it will have once the object is the header,
+   then shrink it onto the drawing. Opened, it's back at 1:1: sharp and readable. */
 function layoutScreens() {
-  stage.querySelectorAll(".obj.live").forEach((obj) => {
-    const turn = turned(obj);
-    const z = zoomFor(region(obj, focusEl(obj)), turn);
+  root.style.setProperty("--head", headHeight() + "px");
+  root.style.setProperty("--rail", railWidth() + "px");
+  $$(".obj.live", stage).forEach((obj) => {
+    const z = zoomFor(region(obj));
     obj.querySelectorAll(".screen").forEach((s) => {
       const inner = s.firstElementChild, w = s.offsetWidth, h = s.offsetHeight;
-      // turned: lay the content out tall, and stand it on its side so it reads upright once the camera turns
-      inner.style.width = (turn ? h : w) * z + "px";
-      inner.style.height = (turn ? w : h) * z + "px";
-      inner.style.transform = turn ? `translate(0, ${h}px) rotate(-90deg) scale(${1 / z})` : `scale(${1 / z})`;
+      inner.style.width = w * z + "px";
+      inner.style.height = h * z + "px";
+      inner.style.transform = `scale(${1 / z})`;
+      // a slanted screen: keep the content clear of the clipped sides
+      // a slanted screen: the content fills it, and CSS keeps text clear of the slanted sides
+      const [l = 0, r = 0] = (s.dataset.inset || "").split(",").map(Number);
+      inner.style.setProperty("--inset-l", l * w * z + "px");
+      inner.style.setProperty("--inset-r", r * w * z + "px");
     });
   });
 }
 
 /* ---------- Camera ----------
    The whole desk is one big layer. The camera is a transform on it:
-   move the focused point to the middle of the screen, undo the object's tilt, and scale up. */
+   move the framed part to the header, undo the object's tilt, and scale up. */
 let cam = { ox: 0, oy: 0, dx: 0, dy: 0, r: 0, z: 1 };
 const camCSS = (c) => `translate(${c.dx}px, ${c.dy}px) rotate(${c.r}deg) scale(${c.z})`;
 
@@ -402,12 +675,10 @@ function repivot(c, ox, oy) {
     dy: c.oy - oy + c.dy + c.z * (vx * Math.sin(t) + vy * Math.cos(t)),
   };
 }
-function shotFor(obj, page) {
-  const r = region(obj, focusEl(obj, page));
-  const v = viewport();
+function shotFor(obj) {
+  const r = region(obj), v = viewport();
   const ox = desk.offsetLeft - scrollX, oy = desk.offsetTop - scrollY;
-  const turn = turned(obj);
-  return { ox: r.cx, oy: r.cy, dx: v.x + v.w / 2 - ox - r.cx, dy: v.y + v.h / 2 - oy - r.cy, r: -r.deg + (turn ? 90 : 0), z: zoomFor(r, turn) };
+  return { ox: r.cx, oy: r.cy, dx: v.x + v.w / 2 - ox - r.cx, dy: v.y + v.h / 2 - oy - r.cy, r: -r.deg, z: zoomFor(r) };
 }
 async function moveCamera(next, kind) {
   const from = repivot(cam, next.ox, next.oy);
@@ -420,12 +691,14 @@ async function moveCamera(next, kind) {
     frames.push({ offset: 0.5, transform: camCSS({ dx: (from.dx + next.dx) / 2, dy: (from.dy + next.dy) / 2, r: (from.r + next.r) / 2, z: Math.min(from.z, next.z) * 0.62 }) });
   }
   frames.push({ transform: camCSS(next) });
-  const dur = { in: 900, out: 750, pan: 1100, page: 600 }[kind] || 800;
-  await desk.animate(frames, { duration: dur, easing: "cubic-bezier(.65,0,.25,1)" }).finished.catch(() => {});
+  const dur = { in: 900, out: 750, pan: 1100 }[kind] || 800;
+  const anim = desk.animate(frames, { duration: dur, easing: "cubic-bezier(.65,0,.25,1)" });
+  // a hidden tab can hold an animation back; don't let that lock the page
+  await Promise.race([anim.finished.catch(() => {}), new Promise((r) => setTimeout(r, dur + 250))]);
 }
 
-/* ---------- Zoom in / out ---------- */
-let current = null, page = 0, opener = null, busy = false;
+/* ---------- Open / close ---------- */
+let current = null, opener = null, busy = false;
 
 function setFocus(obj) {
   stage.querySelectorAll(":scope > *").forEach((el) => {
@@ -435,25 +708,35 @@ function setFocus(obj) {
   });
   stage.querySelectorAll(".screen-in, .ctl").forEach((el) => el.toggleAttribute("inert", !obj || !obj.contains(el)));
 }
-function syncTray() {
-  document.querySelectorAll(".tray-item").forEach((b) => b.setAttribute("aria-current", String(b.dataset.panel === current)));
+
+function renderPaper(name) {
+  paper.innerHTML = PAGES[name]() + nextUp(name);
+  paper.dataset.section = name;
+  sheet.scrollTop = 0;
+  renderRailSubs(name);
+  spy();
 }
 
 async function openPanel(name, { from, instant } = {}) {
   const obj = HERO[name];
   if (!obj || busy || name === current) return;
   busy = true;
-  const kind = instant ? "jump" : current ? "pan" : "in";
-  if (!current) opener = from || null;
-  current = name; page = 0;
-  document.documentElement.classList.add("is-zoomed");
+  const switching = !!current;
+  const kind = instant ? "jump" : switching ? "pan" : "in";
+  if (!switching) opener = from || null;
+  if (switching && !instant) { root.classList.remove("is-reading"); await wait(380); }
+  current = name;
+  root.classList.add("is-zoomed");
   desk.style.setProperty("--mx", 0); desk.style.setProperty("--my", 0);
   setFocus(obj);
-  syncTray();
-  if (name === "content") countUp(obj);
-  await moveCamera(shotFor(obj, 0), kind);
-  const first = obj.querySelector(".screen-in");
-  first && first.focus({ preventScroll: true });
+  renderPaper(name);
+  syncRail();
+  document.title = `${SECTION_NAMES[name]}, Aulia's Desk`;
+  const moving = moveCamera(shotFor(obj), kind);
+  if (kind !== "jump") await wait(kind === "in" ? 420 : 560);
+  root.classList.add("is-reading"); // the paper slides up
+  await moving;
+  paper.focus({ preventScroll: true });
   busy = false;
 }
 
@@ -462,9 +745,11 @@ async function closePanel() {
   busy = true;
   const obj = HERO[current];
   current = null;
-  syncTray();
+  root.classList.remove("is-reading");
+  syncRail();
   setFocus(null);
-  document.documentElement.classList.remove("is-zoomed");
+  root.classList.remove("is-zoomed");
+  document.title = "Aulia's Desk";
   await moveCamera({ ox: cam.ox, oy: cam.oy, dx: 0, dy: 0, r: 0, z: 1 }, "out");
   desk.style.transform = "";
   busy = false;
@@ -474,104 +759,362 @@ async function closePanel() {
   opener = null;
 }
 
-async function turnPage(n) {
-  if (!current || busy || !isMobile()) return;
-  busy = true; page = n;
-  await moveCamera(shotFor(HERO[current], n), "page");
-  busy = false;
-}
-
-/* open from a click: a new history entry from the desk, a replaced one when moving between objects */
+/* open from a click: a new history entry from the desk, a replaced one when moving between sections */
 function go(name, from) {
-  if (busy || name === current) return;
+  if (busy) return;
+  if (name === current) { sheet.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); return; }
   history[current ? "replaceState" : "pushState"](null, "", "#" + name);
   openPanel(name, { from });
 }
 
-/* ---------- Games ---------- */
-let gameIndex = 0, shotIndex = 0;
-function selectGame(i) {
-  const root = HERO.games;
-  if (!root) return;
-  const g = CONTENT.games;
-  gameIndex = (i + g.length) % g.length;
-  shotIndex = 0;
-  const x = g[gameIndex];
-  root.querySelectorAll(".cart").forEach((b, n) => b.setAttribute("aria-pressed", n === gameIndex));
-  root.querySelector("[data-game-screen]").innerHTML = `
-    <div class="shots" data-shots>${x.shots.map((s) => `<img src="${s.src}" alt="${esc(s.alt)}"${s.pixel ? ' class="pixel"' : ""}>`).join("")}</div>
-    <div class="screen-info">
-      <div class="info-head"><h3>${esc(x.title)}</h3>
-      ${x.shots.length > 1 ? `<div class="shot-dots">${x.shots.map((_, n) => `<button data-shot="${n}" aria-label="Screenshot ${n + 1}" aria-current="${n === 0}"></button>`).join("")}</div>` : ""}</div>
-      <p class="pitch">${esc(x.pitch)}</p>
-      <p>${esc(x.about)}${x.link ? ` <a class="screen-link" href="${esc(x.link)}" target="_blank" rel="noopener">Play it</a>` : ""}</p>
-      <dl class="facts">${Object.entries(x.facts).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-    </div>`;
-  const shots = root.querySelector("[data-shots]");
-  shots.addEventListener("scroll", () => {
-    const n = Math.round(shots.scrollLeft / shots.clientWidth);
-    if (n !== shotIndex) { shotIndex = n; syncDots(); }
-  }, { passive: true });
-}
-function showShot(n) {
-  const shots = HERO.games.querySelector("[data-shots]");
-  const count = shots.children.length;
-  shotIndex = (n + count) % count;
-  shots.scrollTo({ left: shotIndex * shots.clientWidth, behavior: reduceMotion ? "auto" : "smooth" });
-  syncDots();
-}
-function syncDots() {
-  HERO.games.querySelectorAll("[data-shot]").forEach((d, n) => d.setAttribute("aria-current", n === shotIndex));
+/* ---------- Reading: scroll the paper, follow along on the left ---------- */
+function jumpTo(id) {
+  const el = document.getElementById(id);
+  if (!el || !current) return;
+  const top = el.getBoundingClientRect().top + sheet.scrollTop - (isMobile() ? 18 : 36);
+  sheet.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
 }
 
-/* ---------- Code ---------- */
-function openFile(key) {
-  const root = HERO.code;
-  root.querySelectorAll(".file").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.file) === String(key)));
-  const ed = root.querySelector("[data-editor]");
-  ed.scrollTop = 0;
-  if (key === "archive") {
-    ed.innerHTML = `<h3>Archive</h3><p class="where">School and early freelance projects, 2019 to 2021</p>
-      <div class="archive">${CONTENT.archive.map((a) => `<figure><img src="${a.img}" alt="" loading="lazy"><figcaption><b>${esc(a.title)}</b><span>${esc(a.meta)}</span></figcaption></figure>`).join("")}</div>`;
-    return;
+let spyId = null;
+function spy() {
+  const subs = $$("[data-sub]", paper);
+  let cur = null;
+  const line = innerHeight * 0.45;
+  for (const s of subs) if (s.getBoundingClientRect().top <= line) cur = s;
+  if (subs.length && sheet.scrollTop > 40 && sheet.scrollTop + sheet.clientHeight >= sheet.scrollHeight - 4) cur = subs[subs.length - 1];
+  const id = cur ? cur.id : null;
+  if (id === spyId) return;
+  spyId = id;
+  $$(".rail-sub a", rail).forEach((a) => a.setAttribute("aria-current", String(a.dataset.jump === id)));
+  if (current === "games" && id) {
+    const i = CONTENT.games.findIndex((g) => "games-" + g.id === id);
+    if (i >= 0 && SHOTS[shotIndex].gi !== i) showShot(SHOTS.findIndex((x) => x.gi === i));
   }
-  const w = CONTENT.work[key];
-  ed.innerHTML = `<h3>${esc(w.title)}</h3><p class="where">${esc(w.where)}</p>
-    <ul>${w.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
-    <div class="tags">${w.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>`;
 }
 
-/* ---------- Content ---------- */
-function fmt(v, f) {
-  if (f === "m") return (v / 1e6).toFixed(1) + "M";
-  if (f === "pct") return v.toFixed(1) + "%";
-  if (v >= 1000) return (v / 1000).toFixed(v >= 100000 ? 1 : 0).replace(/\.0$/, "") + "K";
-  return Math.round(v).toString();
-}
-function countUp(root) {
-  if (reduceMotion) return;
-  root.querySelectorAll("[data-count]").forEach((el) => {
-    const end = parseFloat(el.dataset.count), f = el.dataset.format;
-    const t0 = performance.now() + 500, dur = 1100;
-    const step = (t) => {
-      const p = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt(end * e, f);
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+let scrollRaf = 0;
+sheet.addEventListener("scroll", () => {
+  if (!current || scrollRaf) return;
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0;
+    if (!current) return;
+    spy();
   });
+}, { passive: true });
+
+/* the header is see-through to clicks (so its screen and buttons work),
+   so a wheel or swipe over it is passed on to the paper */
+addEventListener("wheel", (e) => {
+  if (!current || e.ctrlKey || e.target.closest(".paper, .rail")) return;
+  sheet.scrollBy({ top: e.deltaY * (e.deltaMode === 1 ? 16 : 1) });
+}, { passive: true });
+let touchY = null;
+addEventListener("touchstart", (e) => { touchY = current && !e.target.closest(".paper, .rail") ? e.touches[0].clientY : null; }, { passive: true });
+addEventListener("touchmove", (e) => {
+  if (touchY === null) return;
+  const y = e.touches[0].clientY;
+  sheet.scrollTop += touchY - y;
+  touchY = y;
+}, { passive: true });
+addEventListener("touchend", () => { touchY = null; });
+
+/* ---------- Games (the console screen) ----------
+   A slideshow of every game's screenshots. It moves on by itself (not with reduced motion);
+   the d-pad and arrow keys flip through it, A or a click on the screen reads about that game. */
+let shotIndex = 0, shotTimer = 0;
+function showShot(n) {
+  const screen = HERO.games && HERO.games.querySelector("[data-game-screen]");
+  if (!screen) return;
+  shotIndex = (n + SHOTS.length) % SHOTS.length;
+  screen.querySelectorAll(".gs-shot").forEach((img, k) => img.classList.toggle("on", k === shotIndex));
+  clearTimeout(shotTimer);
+  if (!reduceMotion) shotTimer = setTimeout(() => showShot(shotIndex + 1), 3500);
+}
+const readShownGame = () => jumpTo("games-" + CONTENT.games[SHOTS[shotIndex].gi].id);
+
+/* ---------- Hobbies (the polaroid) ---------- */
+let hobIndex = 0;
+function showHobby(n) {
+  const el = HERO.hobbies, all = CONTENT.hobbies;
+  hobIndex = (n + all.length) % all.length;
+  const h = all[hobIndex];
+  el.querySelector("[data-hob-img]").src = h.img;
+  el.querySelector("[data-hob-title]").textContent = h.title;
+  el.querySelector("[data-hob-note]").textContent = h.note;
+  el.querySelector("[data-hob-count]").textContent = `${hobIndex + 1} / ${all.length}`;
+  const photo = el.querySelector(".hob-photo");
+  photo.classList.remove("develop"); void photo.offsetWidth; photo.classList.add("develop");
 }
 
-/* ---------- Mug ---------- */
-const MUG_LINES = ["Coffee topped up. Back to the build.", "Careful, it's hot.", "That's cup number three.", "Spilled a little. Nobody saw."];
-let mugN = 0, toastTimer;
-function pokeMug(el) {
-  el.classList.remove("wobble"); void el.offsetWidth; el.classList.add("wobble");
+/* ---------- Coffee ----------
+   Drag the cup and it tilts the way you move it. Let go and it spills on whatever is underneath:
+   electronics glitch, the phone (water-resistant) just gets coffee on its screen, paper gets a stain,
+   the bare desk gets a puddle. Click the empty glass for a refill. */
+let toastTimer;
+function toast(text) {
   let t = $(".toast");
   if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
-  t.textContent = MUG_LINES[mugN++ % MUG_LINES.length];
+  t.textContent = text;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.remove(), 2200);
+  toastTimer = setTimeout(() => t.remove(), 2400);
+}
+const rand = (a, b) => a + Math.random() * (b - a);
+let cup, cupDef, cupFull = true, cupPos, held = null, justDragged = false, pouring = false;
+let cupDir = { x: 0.55, y: 0.83 }; // the way it last moved: it tips (and spills) that way
+
+function initCoffee() {
+  cup = stage.querySelector("[data-coffee]");
+  if (!cup) return;
+  cupDef = DESK.find((d) => d.coffee);
+  cupPos = { x: cupDef.x, y: cupDef.y };
+  new Image().src = cupDef.empty; // preload so the swap is instant
+
+  cup.addEventListener("pointerdown", (e) => {
+    if (current || isMobile() || e.button !== 0 || pouring) return;
+    const r = stage.getBoundingClientRect();
+    held = { sx: e.clientX, sy: e.clientY, x0: cupPos.x, y0: cupPos.y, sw: r.width, sh: r.height, moved: false, vx: 0, vy: 0, t: e.timeStamp, lx: e.clientX, ly: e.clientY };
+    cup.setPointerCapture(e.pointerId);
+  });
+  cup.addEventListener("pointermove", (e) => {
+    if (!held) return;
+    const dx = e.clientX - held.sx, dy = e.clientY - held.sy;
+    if (!held.moved && Math.hypot(dx, dy) < 4) return;
+    if (!held.moved) { held.moved = true; cup.classList.add("is-held"); tiltLoop(); }
+    const hPct = (cupDef.w * 1.6) / cupDef.ratio; // cup height in % of the 16:10 stage
+    cupPos.x = Math.max(-2, Math.min(100 - cupDef.w + 2, held.x0 + (dx / held.sw) * 100));
+    cupPos.y = Math.max(-2, Math.min(100 - hPct + 2, held.y0 + (dy / held.sh) * 100));
+    cup.style.setProperty("--x", cupPos.x + "%");
+    cup.style.setProperty("--y", cupPos.y + "%");
+    // smoothed speed, px per ms
+    const dt = Math.max(8, e.timeStamp - held.t);
+    held.vx = held.vx * 0.6 + ((e.clientX - held.lx) / dt) * 0.4;
+    held.vy = held.vy * 0.6 + ((e.clientY - held.ly) / dt) * 0.4;
+    held.t = e.timeStamp; held.lx = e.clientX; held.ly = e.clientY;
+    const sp = Math.hypot(held.vx, held.vy);
+    if (sp > 0.08) cupDir = { x: held.vx / sp, y: held.vy / sp };
+  });
+  const drop = (e) => {
+    if (!held) return;
+    const moved = held.moved;
+    justDragged = moved;
+    held = null;
+    cup.classList.remove("is-held");
+    if (moved && cupFull && e.type === "pointerup") pour(e.clientX, e.clientY);
+    else setTilt(0, 0);
+  };
+  cup.addEventListener("pointerup", drop);
+  cup.addEventListener("pointercancel", drop);
+  cup.addEventListener("click", (e) => {
+    if (justDragged) { justDragged = false; return; }
+    if (pouring) return;
+    if (!cupFull) { refill(); return; }
+    if (e.detail === 0) { // keyboard: Enter tips it over where it stands
+      const r = cup.getBoundingClientRect();
+      pour(r.left + r.width / 2, r.top + r.height / 2);
+      return;
+    }
+    wobble(cup);
+    toast("Hot coffee. Careful where you put it down.");
+  });
+}
+function wobble(el) { el.classList.remove("wobble"); void el.offsetWidth; el.classList.add("wobble"); }
+
+/* tilt: rotate the cup towards a direction on screen (the cup itself is turned by its r) */
+function setTilt(deg, sx = 0, sy = 0) {
+  const a = (-cupDef.r * Math.PI) / 180;
+  const ux = cupDir.x * Math.cos(a) - cupDir.y * Math.sin(a), uy = cupDir.x * Math.sin(a) + cupDir.y * Math.cos(a);
+  cup.style.setProperty("--tilt-x", (-uy * deg).toFixed(2) + "deg");
+  cup.style.setProperty("--tilt-y", (ux * deg).toFixed(2) + "deg");
+  cup.style.setProperty("--slosh-x", sx.toFixed(2) + "%");
+  cup.style.setProperty("--slosh-y", sy.toFixed(2) + "%");
+}
+function tiltLoop() {
+  if (!held) return;
+  held.vx *= 0.88; held.vy *= 0.88; // ease back when the hand stops
+  const sp = Math.min(1.6, Math.hypot(held.vx, held.vy));
+  // always a little tipped while carried, more the faster it goes; the coffee sloshes back
+  setTilt(9 + sp * 17, Math.max(-9, Math.min(9, -held.vx * 7)), Math.max(-9, Math.min(9, -held.vy * 7)));
+  requestAnimationFrame(tiltLoop);
+}
+
+function pour(x, y) {
+  pouring = true;
+  cup.classList.add("is-pouring");
+  setTilt(52, cupDir.x * 10, cupDir.y * 10);
+  const reach = cup.getBoundingClientRect().width * 0.5;
+  const px = x + cupDir.x * reach, py = y + cupDir.y * reach;
+  setTimeout(() => {
+    spillAt(px, py);
+    cupFull = false;
+    cup.classList.add("is-empty");
+    cup.querySelector(".frame").src = cupDef.empty;
+    cup.setAttribute("aria-label", "Empty coffee glass. Click for a refill");
+    setTimeout(() => { cup.classList.remove("is-pouring"); setTilt(0); pouring = false; }, reduceMotion ? 0 : 320);
+  }, reduceMotion ? 0 : 260);
+}
+function refill() {
+  cupFull = true;
+  cup.classList.remove("is-empty");
+  cup.querySelector(".frame").src = cupDef.img;
+  cup.setAttribute("aria-label", "Cup of coffee. Drag it, then let go to spill it");
+  wobble(cup);
+  toast("Fresh cup. Careful this time.");
+}
+
+/* what's under the spill */
+function spillAt(x, y) {
+  const hit = document.elementsFromPoint(x, y).find((el) => !cup.contains(el) && !el.closest(".label") && el.closest(".stage > .obj, .stage > .idcard"));
+  const target = hit ? hit.closest(".stage > .obj, .stage > .idcard") : null;
+  const id = target ? (target.classList.contains("idcard") ? "idcard" : target.dataset.obj) : null;
+  if (!target || target.dataset.tool) { puddle(x, y); return; }
+  if (id === "phone") { splashPhone(target, x, y); toast("It's water-resistant. Just sticky now."); return; }
+  stain(target, x, y);
+  if (id === "laptop" || id === "console") { short(target); toast(id === "laptop" ? "The laptop did not like that." : "Game over."); return; }
+  toast({ notebook: "That page will never be the same.", polaroid: "Vintage now.", idcard: "Now it has character." }[id] || "Oops.");
+}
+
+/* a point on the screen, in % of an element's own (unrotated) box */
+function localPoint(el, x, y) {
+  const r = el.getBoundingClientRect(), t = -objAngle(el);
+  const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+  return {
+    x: ((dx * Math.cos(t) - dy * Math.sin(t)) / el.offsetWidth + 0.5) * 100,
+    y: ((dx * Math.sin(t) + dy * Math.cos(t)) / el.offsetHeight + 0.5) * 100,
+  };
+}
+function keepLast(box, sel, n) { const all = box.querySelectorAll(sel); if (all.length > n) all[0].remove(); }
+
+/* a puddle on the bare desk */
+function puddle(x, y) {
+  const r = stage.getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "spill";
+  el.setAttribute("aria-hidden", "true");
+  el.style.cssText = `left:${((x - r.left) / r.width) * 100}%;top:${((y - r.top) / r.height) * 100}%;--rot:${Math.round((Math.atan2(cupDir.y, cupDir.x) * 180) / Math.PI)}deg`;
+  el.innerHTML = "<i></i>";
+  stage.appendChild(el);
+  keepLast(stage, ":scope > .spill", 5);
+  const n = stage.querySelectorAll(":scope > .spill").length;
+  toast(["Oops.", "Nobody saw that.", "That was cup number three anyway.", "The desk is fine. Mostly."][n - 1] || "Oops.");
+}
+
+/* a coffee stain soaked into paper (or the case of a laptop or console) */
+function stain(target, x, y) {
+  const host = target.classList.contains("idcard") ? target : target.querySelector(".art");
+  let box = host.querySelector(":scope > .stains");
+  if (!box) { box = document.createElement("div"); box.className = "stains"; box.setAttribute("aria-hidden", "true"); host.appendChild(box); }
+  const p = localPoint(target, x, y);
+  const s = document.createElement("span");
+  s.className = "stain";
+  s.style.cssText = `left:${p.x}%;top:${p.y}%;--rot:${Math.round(rand(0, 360))}deg;--s:${rand(0.85, 1.25).toFixed(2)}`;
+  box.appendChild(s);
+  keepLast(box, ".stain", 4);
+}
+
+/* the phone: wet coffee splashes (the coffee drawing) running down the screen, but it keeps working */
+function splashPhone(phone, x, y) {
+  const o = def(phone), sc = o.screens[0], screen = phone.querySelector(".screen");
+  const p = localPoint(phone, x, y);
+  const cx = Math.max(0.2, Math.min(0.8, (p.x - sc.x) / sc.w)) * 100, cy = Math.max(0.12, Math.min(0.7, (p.y - sc.y) / sc.h)) * 100;
+  const el = document.createElement("div");
+  el.className = "wet";
+  el.setAttribute("aria-hidden", "true");
+  // one big splash with drips where it landed, plus a smaller one or two thrown off to the side
+  const parts = [{ drip: true, dx: 0, dy: 0, w: rand(62, 74), rot: rand(-8, 8) }];
+  parts.push({ drip: Math.random() < 0.5, dx: rand(-30, 30), dy: rand(-12, 16), w: rand(30, 40), rot: rand(-15, 15) });
+  if (Math.random() < 0.6) parts.push({ drip: false, dx: rand(-34, 34), dy: rand(-16, 20), w: rand(16, 24), rot: rand(0, 360) });
+  el.innerHTML = parts.map((s, i) =>
+    `<i class="${s.drip ? "drip" : ""}" style="left:${cx + s.dx}%;top:${cy + s.dy}%;--w:${s.w}%;--rot:${s.rot.toFixed(1)}deg;animation-delay:${i * 0.06}s${s.drip ? `, ${0.4 + i * 0.06}s` : ""}"></i>`).join("");
+  screen.appendChild(el);
+  keepLast(screen, ".wet", 3);
+}
+
+/* electronics: the screen shorts out for a moment, then stays a bit broken */
+function short(obj) {
+  obj.querySelectorAll(".screen").forEach((s) => {
+    if (!s.querySelector(".glitch")) { const g = document.createElement("div"); g.className = "glitch"; g.setAttribute("aria-hidden", "true"); s.appendChild(g); }
+  });
+  obj.classList.add("is-broken", "is-shorting");
+  setTimeout(() => obj.classList.remove("is-shorting"), reduceMotion ? 0 : 1400);
+}
+
+/* ---------- Pencil and eraser ----------
+   Drag the pencil to doodle anywhere on the page; drag the eraser over a doodle to rub it out.
+   The canvas covers the whole .desk (so it moves with the camera), under the objects.
+   Points are kept in stage widths/heights from the stage's corner (they can go past its edges),
+   so the doodles stay put next to the objects when the window is resized. */
+let doodles, dctx, strokes = [], tool = null, dOrigin = [0, 0];
+function initDoodles() {
+  doodles = document.createElement("canvas");
+  doodles.className = "doodles";
+  doodles.setAttribute("aria-hidden", "true");
+  desk.prepend(doodles);
+  sizeDoodles();
+  stage.querySelectorAll("[data-tool]").forEach((el) => {
+    el.addEventListener("pointerdown", (e) => {
+      if (current || isMobile() || e.button !== 0) return;
+      e.preventDefault();
+      const d = def(el);
+      tool = { el, d, stroke: { erase: d.tool === "eraser", pts: [] } };
+      strokes.push(tool.stroke);
+      el.setPointerCapture(e.pointerId);
+      el.style.animation = "none"; // so its rotation follows --r
+      el.classList.add("is-held");
+      if (d.tool === "pencil") el.style.setProperty("--r", "135deg"); // held like a pen, tip down to the left
+      moveTool(e);
+    });
+    el.addEventListener("pointermove", (e) => { if (tool && tool.el === el) moveTool(e); });
+    const up = () => {
+      if (!tool || tool.el !== el) return;
+      el.classList.remove("is-held");
+      if (tool.stroke.pts.length < 2) strokes.pop();
+      tool = null;
+    };
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+  });
+}
+function sizeDoodles() {
+  if (!doodles) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), w = desk.offsetWidth, h = desk.offsetHeight;
+  doodles.width = Math.round(w * dpr); doodles.height = Math.round(h * dpr);
+  dctx = doodles.getContext("2d");
+  dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  dctx.clearRect(0, 0, w, h);
+  // where the stage's corner sits on the desk (offsets ignore the camera and the parallax)
+  dOrigin = [0, 0];
+  for (let n = stage; n && n !== desk; n = n.offsetParent) { dOrigin[0] += n.offsetLeft; dOrigin[1] += n.offsetTop; }
+  strokes.forEach((s) => { for (let i = 1; i < s.pts.length; i++) drawSegment(s, i); });
+}
+function drawSegment(s, i) {
+  const w = stage.offsetWidth, h = stage.offsetHeight, a = s.pts[i - 1], b = s.pts[i];
+  dctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
+  dctx.strokeStyle = s.erase ? "#000" : "rgba(31, 35, 64, .78)";
+  dctx.lineWidth = s.erase ? Math.max(14, w * 0.024) : Math.max(1.4, w * 0.0017);
+  dctx.lineCap = dctx.lineJoin = "round";
+  dctx.beginPath();
+  dctx.moveTo(dOrigin[0] + a[0] * w, dOrigin[1] + a[1] * h);
+  dctx.lineTo(dOrigin[0] + b[0] * w, dOrigin[1] + b[1] * h);
+  dctx.stroke();
+}
+/* put the tool under the pointer: the pencil by its tip, the eraser by its middle */
+function moveTool(e) {
+  const { el, d, stroke } = tool;
+  const r = stage.getBoundingClientRect(), k = stage.offsetWidth / r.width;
+  const px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k;
+  const W = el.offsetWidth, H = el.offsetHeight;
+  const a = (parseFloat(el.style.getPropertyValue("--r")) || d.r) * (Math.PI / 180);
+  const tx = d.tip ? (d.tip[0] - 0.5) * W : 0, ty = d.tip ? (d.tip[1] - 0.5) * H : 0;
+  const cx = px - (tx * Math.cos(a) - ty * Math.sin(a)), cy = py - (tx * Math.sin(a) + ty * Math.cos(a));
+  el.style.setProperty("--x", ((cx - W / 2) / stage.offsetWidth) * 100 + "%");
+  el.style.setProperty("--y", ((cy - H / 2) / stage.offsetHeight) * 100 + "%");
+  // the line goes exactly under the pointer, measured on the canvas itself
+  const c = doodles.getBoundingClientRect(), kc = doodles.offsetWidth / c.width;
+  const pt = [((e.clientX - c.left) * kc - dOrigin[0]) / stage.offsetWidth, ((e.clientY - c.top) * kc - dOrigin[1]) / stage.offsetHeight];
+  const last = stroke.pts[stroke.pts.length - 1];
+  if (last && Math.hypot((pt[0] - last[0]) * stage.offsetWidth, (pt[1] - last[1]) * stage.offsetHeight) < 1.5) return;
+  stroke.pts.push(pt);
+  if (stroke.pts.length > 1) drawSegment(stroke, stroke.pts.length - 1);
 }
 
 /* ---------- Events ---------- */
@@ -579,47 +1122,43 @@ document.addEventListener("click", (e) => {
   const open = e.target.closest("[data-panel]");
   if (open) { e.preventDefault(); go(open.dataset.panel, open); return; }
   if (e.target.closest("[data-close]")) { closePanel(); return; }
-  const poke = e.target.closest("[data-poke]");
-  if (poke) { pokeMug(poke); return; }
-  const cart = e.target.closest("[data-game]");
-  if (cart) { selectGame(+cart.dataset.game); return; }
-  const dot = e.target.closest("[data-shot]");
-  if (dot) { showShot(+dot.dataset.shot); return; }
+  if (current === "games" && e.target.closest("[data-game-screen]")) { readShownGame(); return; }
+  const jump = e.target.closest("[data-jump]");
+  if (jump) { e.preventDefault(); jumpTo(jump.dataset.jump); return; }
+  const hob = e.target.closest("[data-hob]");
+  if (hob) { showHobby(hobIndex + +hob.dataset.hob); return; }
   const ctl = e.target.closest("[data-ctl]");
   if (ctl) {
     const a = ctl.dataset.ctl;
     if (a === "b") closePanel();
-    else if (a === "up" || a === "down") selectGame(gameIndex + (a === "up" ? -1 : 1));
-    else showShot(shotIndex + (a === "left" ? -1 : 1));
+    else if (a === "a") readShownGame();
+    else showShot(shotIndex + (a === "left" || a === "up" ? -1 : 1));
     ctl.classList.remove("pressed"); void ctl.offsetWidth; ctl.classList.add("pressed");
     return;
   }
-  const file = e.target.closest("[data-file]");
-  if (file) { openFile(file.dataset.file === "archive" ? "archive" : +file.dataset.file); return; }
-  const pg = e.target.closest("[data-page]");
-  if (pg) { turnPage(+pg.dataset.page); return; }
-  if (e.target.closest("[data-print]")) { window.print(); return; }
   const a = e.target.closest('a[href^="#"]');
-  if (a && SCREENS[a.getAttribute("href").slice(1)]) { e.preventDefault(); go(a.getAttribute("href").slice(1), a); return; }
-  // zoomed in, and clicked the blurry desk around the object: step back
-  if (current && !e.target.closest(".is-focus, .tray, .toast, a, button")) closePanel();
+  if (a && sectionFrom(a.getAttribute("href"))) { e.preventDefault(); go(sectionFrom(a.getAttribute("href")), a); return; }
+  // opened, and clicked the blurry desk around the header: step back
+  if (current && !e.target.closest(".is-focus, .rail, .paper, .toast, a, button")) closePanel();
 });
 
 document.addEventListener("keydown", (e) => {
   if (!current) return;
   if (e.key === "Escape") { closePanel(); return; }
-  if (current === "games" && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+  if (e.target.closest("input, textarea")) return;
+  if (current === "games" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
     e.preventDefault();
-    if (e.key === "ArrowLeft") showShot(shotIndex - 1);
-    if (e.key === "ArrowRight") showShot(shotIndex + 1);
-    if (e.key === "ArrowUp") selectGame(gameIndex - 1);
-    if (e.key === "ArrowDown") selectGame(gameIndex + 1);
+    showShot(shotIndex + (e.key === "ArrowLeft" ? -1 : 1));
+  }
+  if (current === "hobbies" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    e.preventDefault();
+    showHobby(hobIndex + (e.key === "ArrowLeft" ? -1 : 1));
   }
 });
 
 window.addEventListener("popstate", () => {
-  const h = location.hash.slice(1);
-  if (SCREENS[h]) openPanel(h); else closePanel();
+  const s = sectionFrom(location.hash);
+  if (s) openPanel(s); else closePanel();
 });
 
 /* parallax: on the desk, objects drift a little with the pointer; taller things drift more */
@@ -641,16 +1180,21 @@ let resizeT;
 addEventListener("resize", () => {
   clearTimeout(resizeT);
   resizeT = setTimeout(() => {
+    fitDesk();
     layoutScreens();
-    if (current) moveCamera(shotFor(HERO[current], page), "jump");
+    sizeDoodles();
+    if (current) moveCamera(shotFor(HERO[current]), "jump");
   }, 120);
 });
 
 renderDesk();
-renderTray();
-$("#print-cv").innerHTML = cvHTML("print-cv-title");
+renderRail();
+initCoffee();
+initDoodles();
+fitDesk();
+document.fonts && document.fonts.ready.then(() => { fitDesk(); layoutScreens(); });
 layoutScreens();
-if (SCREENS[location.hash.slice(1)]) {
-  const h = location.hash.slice(1);
-  setTimeout(() => openPanel(h), reduceMotion ? 0 : 900); // let the objects land first
+{
+  const s = sectionFrom(location.hash);
+  if (s) setTimeout(() => openPanel(s), reduceMotion ? 0 : 900); // let the objects land first
 }
