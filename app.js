@@ -11,7 +11,8 @@
    panel    : which section this object opens (games | content | code | books | hobbies)
               leave it out for decoration
    screens  : where the live content sits on the drawing, in % of the drawing
-              (x, y, w, h, optional radius). Move these if your drawing's screen is elsewhere.
+              (x, y, w, h, optional radius). The drawing goes on top: its screen is a see-through
+              hole, and the content sits behind it, reaching a little under the drawn edge.
               clip: a CSS clip-path for screens that aren't rectangles; inset: [left, right], how far
               (0–1 of the width) the slanted sides reach in at the bottom, so text keeps clear of them
    head     : once opened, the object becomes the page header. head is the part of the drawing
@@ -20,31 +21,32 @@
    buttons  : clickable spots on the drawing itself (the console's buttons)
    label    : pencil label written next to the object; lx, ly move it, lr rotates it
    mobile   : order (1 = first), span (true = full width), mw (drawing width) */
+// (?v=2 on a drawing: it changed, so browsers fetch it again instead of using an old copy)
 const DESK = [
-  { id: "laptop", img: "assets/objects/laptop.webp", ratio: 1069 / 1062, alt: "Laptop", panel: "code",
-    x: 41, y: 3, w: 28, r: -3, z: 2,
+  { id: "laptop", img: "assets/objects/laptop.webp?v=2", ratio: 1069 / 1062, alt: "Laptop", panel: "code",
+    x: 35.5, y: 15, w: 34.5, r: -2, z: 2,
     // the drawn screen is a trapezoid (the lid leans back), so the live screen is clipped to match
-    screens: [{ x: 3.37, y: 4.14, w: 94.11, h: 36.16, clip: "polygon(0 0, 100% .5%, 92.6% 100%, 4.2% 100%)", inset: [0.042, 0.074] }],
+    screens: [{ x: 2.6, y: 3.7, w: 95, h: 37.6, clip: "polygon(0 0, 100% 0, 92% 100%, 3.8% 100%)", inset: [0.048, 0.085] }],
     head: { x: 0, y: 0, w: 1, h: 0.46 },
     label: "code & work", sub: "front-end dev since 2020", lx: 6, ly: -12, lr: -3,
     mobile: { order: 5, span: true, mw: "86%" } },
 
-  { id: "phone", img: "assets/objects/phone.webp", ratio: 402 / 766, alt: "Phone", panel: "content",
-    x: 75, y: 5, w: 8.8, r: 8, z: 3,
-    screens: [{ x: 8.21, y: 3.39, w: 83.58, h: 94.1, radius: "8.5% / 4%" }],
+  { id: "phone", img: "assets/objects/phone.webp?v=2", ratio: 402 / 766, alt: "Phone", panel: "content",
+    x: 72.5, y: 39, w: 8.8, r: -6, z: 3,
+    screens: [{ x: 7.1, y: 2.6, w: 86, h: 95.3, radius: "9% / 4.5%" }],
     head: { x: 0, y: 0, w: 1, h: 0.58 },
     label: "content", sub: "3.7M views", lx: -10, ly: 104, lr: -4,
     mobile: { order: 3, mw: "56%" } },
 
   { id: "notebook", img: "assets/objects/book.webp", ratio: 1127 / 661, alt: "Open book", panel: "books",
-    x: 3, y: 58, w: 27, r: 3, z: 2, // moved down if the ID card is taller (fitDesk)
+    x: 3, y: 58, w: 24, r: 3, z: 2, // moved down if the ID card is taller (fitDesk)
     screens: [{ x: 10.2, y: 8.32, w: 40.37, h: 72.62 }, { x: 54.57, y: 8.32, w: 37.27, h: 72.62 }],
     label: "books", sub: "2 stories in print", lx: 30, ly: 101, lr: -2,
     mobile: { order: 6, span: true, mw: "94%" } },
 
-  { id: "console", img: "assets/objects/console.webp", ratio: 873 / 333, alt: "Handheld console", panel: "games",
-    x: 34, y: 60, w: 28, r: -4, z: 4,
-    screens: [{ x: 25.66, y: 13.21, w: 50.4, h: 70.27, radius: "1%" }],
+  { id: "console", img: "assets/objects/console.webp?v=2", ratio: 873 / 333, alt: "Handheld console", panel: "games",
+    x: 71, y: 7, w: 27, r: 4, z: 4,
+    screens: [{ x: 24.8, y: 11.6, w: 52, h: 73.8, radius: "1%" }],
     mhead: { x: 0.17, y: 0, w: 0.66, h: 1 },
     // left joy-con: the four buttons work as a d-pad. Right joy-con: A (right) and B (bottom)
     buttons: [
@@ -55,24 +57,25 @@ const DESK = [
     label: "games", sub: "4 made this year", lx: 30, ly: 108, lr: 3,
     mobile: { order: 2, span: true, mw: "96%" } },
 
-  { id: "polaroid", img: "assets/objects/polaroid.webp", ratio: 247 / 364, alt: "Polaroid photo", panel: "hobbies",
-    x: 87, y: 17, w: 9.5, r: 7, z: 3,
-    // the photo hole, then the white strip under it (the caption)
-    screens: [{ x: 13.36, y: 11.26, w: 69.64, h: 58.79 }, { x: 10, y: 73, w: 80, h: 22 }],
-    label: "hobbies", sub: "off the clock", lx: 4, ly: 103, lr: 4,
+  // a pile of polaroids, one per hobby (see polaroid() and POSES). The object is the one on top;
+  // the screen covers it, and the rest of the pile spills out around it
+  { id: "polaroid", img: "assets/objects/polaroid.webp?v=2", ratio: 247 / 364, alt: "Pile of polaroids", panel: "hobbies",
+    x: 87, y: 42, w: 9, r: 7, z: 3, stack: true,
+    screens: [{ x: 0, y: 0, w: 100, h: 100, cls: "stack" }],
+    label: "hobbies", sub: "off the clock", lx: 12, ly: 114, lr: 4,
     mobile: { order: 4, mw: "62%" } },
 
   // the coffee: drag it and it tilts; let go and it spills on whatever is underneath. Click the empty glass to refill
   { id: "coffee", img: "assets/objects/mug-full.webp", empty: "assets/objects/mug-empty.webp", swirl: "assets/objects/coffee.webp",
     ratio: 336 / 252, alt: "Cup of coffee", coffee: true,
     liquid: { x: 6.25, y: 11.9, w: 61, h: 79.4 }, // where Coffee.jpg sits on the cup
-    x: 75, y: 46, w: 8.5, r: -10, z: 5 },
+    x: 82, y: 77, w: 8.5, r: -10, z: 5 },
 
-  // drag the pencil to doodle on the desk, drag the eraser to rub it out. tip: where the pencil draws from
-  { id: "pencil", img: "assets/objects/pencil.svg", ratio: 252 / 32, alt: "Pencil", tool: "pencil", tip: [0.984, 0.5],
-    x: 67, y: 77, w: 17, r: -16, z: 4 },
-  { id: "eraser", img: "assets/objects/eraser.svg", ratio: 76 / 28, alt: "Eraser", tool: "eraser",
-    x: 87, y: 73, w: 6.5, r: 10, z: 4 },
+  // one pencil, two ends: grab it by the tip to doodle, by the eraser to rub doodles out.
+  // tip and tail: where each end touches the desk, in fractions of the drawing (eraser on the left)
+  { id: "pencil", img: "assets/objects/pencil.webp", ratio: 719 / 120, alt: "Pencil", tool: true,
+    tip: [0.992, 0.53], tail: [0.01, 0.5],
+    x: 49, y: 83, w: 16, r: -6, z: 4 },
 ];
 
 /* ---------- CONTENT ----------
@@ -347,9 +350,11 @@ const root = document.documentElement;
 
 const ARROW = '<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M38 4C26 2 12 6 6 18M6 18l-1-8M6 18l8-2"/></svg>';
 const SECTION_NAMES = { games: "Games", content: "Content", code: "Code and work", books: "Books", hobbies: "Hobbies" };
-const ORDER = ["games", "content", "code", "books", "hobbies"];
+const ORDER = ["code", "games", "content", "books", "hobbies"]; // the sections, in the order of the list on the left
+// scrolling through the desk: the ID card first (only zoomed in on, it has no page), then every section
+const TOUR = ["card", ...ORDER];
 const ALIASES = { stories: "books" }; // old links keep working
-const sectionFrom = (hash) => { const h = hash.replace(/^#/, ""); return SCREENS[ALIASES[h] || h] ? ALIASES[h] || h : null; };
+const sectionFrom = (hash) => { const h0 = hash.replace(/^#/, ""), h = ALIASES[h0] || h0; return SCREENS[h] || h === "card" ? h : null; };
 
 /* every game's screenshots, in order: the console screen cycles through them */
 const SHOTS = CONTENT.games.flatMap((g, gi) => g.shots.map((s) => ({ ...s, gi })));
@@ -395,18 +400,27 @@ const SCREENS = {
     </div>`);
   },
 
+  // a pile of polaroids, one per hobby. Opened, drag the top one away (or click it) to see the next
   hobbies() {
-    const h = CONTENT.hobbies[0];
     return [`
-    <button class="hob-photo" data-hob="1" aria-label="Next photo"><img src="${esc(h.img)}" alt="" data-hob-img></button>`, `
-    <div class="hob-cap">
+    <div class="pile" data-pile>
       <h2 class="sr" id="title-hobbies">Hobbies</h2>
-      <p class="hob-title" data-hob-title aria-live="polite">${esc(h.title)}</p>
-      <p class="hob-note" data-hob-note>${esc(h.note)}</p>
-      <div class="hob-nav"><button data-hob="-1" aria-label="Previous photo">‹</button><span data-hob-count>1 / ${CONTENT.hobbies.length}</span><button data-hob="1" aria-label="Next photo">›</button></div>
+      <p class="sr" aria-live="polite" data-pile-live></p>
+      ${CONTENT.hobbies.map((h, i) => polaroid(h, `data-card="${i}"`)).join("")}
+      <p class="pile-hint" aria-hidden="true">${ARROW}<span>drag the top one away</span></p>
     </div>`];
   },
 };
+
+/* one polaroid: the photo sits behind the drawn frame (polaroid.webp has a see-through hole),
+   and the caption is written on the frame's strip */
+function polaroid(h, attrs = "") {
+  return `<figure class="pol" ${attrs}>
+    <img class="pol-photo" src="${esc(h.img)}" alt="" decoding="async" draggable="false">
+    <img class="pol-frame" src="assets/objects/polaroid.webp?v=2" alt="" draggable="false">
+    <figcaption class="pol-cap"><b>${esc(h.title)}</b><span>${esc(h.note)}</span></figcaption>
+  </figure>`;
+}
 
 /* ---------- The paper: one page per section ---------- */
 const list = (items) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -424,7 +438,7 @@ function gallery(shots) {
   if (!shots || !shots.length) return "";
   const rest = shots.length - 1;
   return `<div class="gallery" data-rest="${rest}">${shots.map((s) => `
-    <figure${s.fit === "contain" || s.pixel ? ' class="contain"' : ""}><img src="${s.src}" alt="${esc(s.alt)}" loading="lazy"${s.pixel ? ' style="image-rendering: pixelated"' : ""}></figure>`).join("")}
+    <figure${s.fit === "contain" || s.pixel ? ' class="contain"' : ""}><img src="${s.src}" alt="${esc(s.alt)}" decoding="async"${s.pixel ? ' style="image-rendering: pixelated"' : ""}></figure>`).join("")}
   </div>`;
 }
 
@@ -450,7 +464,7 @@ function caseStudy(c, section) {
     ${c.story ? `
     <div class="story">
       <div><h4>${esc(c.story.title)}</h4>${c.story.text.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
-      <figure><img src="${c.story.img}" alt="" loading="lazy"><figcaption>${esc(c.story.cap)}</figcaption></figure>
+      <figure><img src="${c.story.img}" alt="" decoding="async"><figcaption>${esc(c.story.cap)}</figcaption></figure>
     </div>` : ""}
     ${c.quote ? `<blockquote class="quote"><p>“${esc(c.quote.text)}”</p><footer>${esc(c.quote.by)}</footer></blockquote>` : ""}
     ${link || more ? `<p class="case-actions">${link}${more}</p>` : ""}
@@ -475,7 +489,7 @@ const PAGES = {
         <h3 id="content-numbers-t">The numbers</h3>
         <p class="case-pitch">${esc(c.numbersFrom)}</p>
         <div class="numbers">${c.numbers.map((n) => `<div><b>${esc(n.value)}</b><span>${esc(n.label)}</span></div>`).join("")}</div>
-        <div class="screenshots">${[c.profileShot, c.analyticsShot].map((x) => `<figure><img src="${x.src}" alt="${esc(x.alt)}" loading="lazy"></figure>`).join("")}</div>
+        <div class="screenshots">${[c.profileShot, c.analyticsShot].map((x) => `<figure><img src="${x.src}" alt="${esc(x.alt)}" decoding="async"></figure>`).join("")}</div>
         <p class="case-actions"><a class="btn btn-ink" href="${CONTENT.tiktok}" target="_blank" rel="noopener">Watch ${esc(c.handle)} on TikTok</a></p>
       </section>
       <section class="case" id="content-brands" data-sub="Brand work" aria-labelledby="content-brands-t">
@@ -502,20 +516,19 @@ const PAGES = {
       <section class="case" id="code-archive" data-sub="Archive" aria-labelledby="code-archive-t">
         <h3 id="code-archive-t">Archive</h3>
         <p class="case-pitch">School and early freelance projects, 2019 to 2021</p>
-        <div class="archive">${CONTENT.archive.map((a) => `<figure><img src="${a.img}" alt="" loading="lazy"><figcaption><b>${esc(a.title)}</b><span>${esc(a.meta)}</span></figcaption></figure>`).join("")}</div>
+        <div class="archive">${CONTENT.archive.map((a) => `<figure><img src="${a.img}" alt="" decoding="async"><figcaption><b>${esc(a.title)}</b><span>${esc(a.meta)}</span></figcaption></figure>`).join("")}</div>
       </section>`;
   },
 
   books() {
     return paperHead("Books",
       "I wrote and published two children's short stories (cerpen) about kindness, generosity, and helping others. Writing them taught me to shape a meaningful message for children in an engaging way, and reader feedback showed me how a story can inspire others and bring them something of value.")
-      + `<div class="covers" id="books-covers">${CONTENT.books.written.map((w, i) => `<figure style="--t:${i ? 2 : -2}deg"><img src="${w.cover}" alt="Cover of ${esc(w.title)}" loading="lazy"></figure>`).join("")}</div>`;
+      + `<div class="covers" id="books-covers">${CONTENT.books.written.map((w, i) => `<figure style="--t:${i ? 2 : -2}deg"><img src="${w.cover}" alt="Cover of ${esc(w.title)}" decoding="async"></figure>`).join("")}</div>`;
   },
 
   hobbies() {
     return paperHead("Hobbies", "A few snapshots of what I do away from the desk.")
-      + `<div class="polaroids">${CONTENT.hobbies.map((h, i) => `
-        <figure style="--t:${[-3, 2, -1.5, 3][i % 4]}deg"><img src="${esc(h.img)}" alt="" loading="lazy"><figcaption><b>${esc(h.title)}</b><span>${esc(h.note)}</span></figcaption></figure>`).join("")}
+      + `<div class="polaroids">${CONTENT.hobbies.map((h, i) => polaroid(h, `style="--t:${[-3, 2, -1.5, 3][i % 4]}deg"`)).join("")}
       </div>`;
   },
 };
@@ -523,11 +536,14 @@ const PAGES = {
 function nextUp(name) {
   const next = ORDER[(ORDER.indexOf(name) + 1) % ORDER.length];
   const o = DESK.find((d) => d.panel === next && d.screens);
+  // scrolling on past the end of the page moves on by itself (see "Scroll through the desk")
+  const last = ORDER.indexOf(name) === ORDER.length - 1;
   return `
   <nav class="paper-next" aria-label="Keep reading">
     <a href="#${next}" data-panel="${next}"><img src="${o.img}" alt=""><span><small>Next up</small>${SECTION_NAMES[next]}</span></a>
     <button class="btn" data-close>Back to the desk</button>
-  </nav>`;
+  </nav>
+  <p class="paper-pull" aria-hidden="true"><span>${last ? "keep scrolling to go back to the desk" : `keep scrolling for ${SECTION_NAMES[next].toLowerCase()}`}</span></p>`;
 }
 
 /* ---------- Render desk ---------- */
@@ -541,26 +557,27 @@ const def = (obj) => DESK.find((d) => d.id === obj.dataset.obj);
 
 function renderDesk() {
   DESK.forEach((o, i) => {
-    const el = document.createElement(o.coffee || o.tool ? "button" : "div");
+    const el = document.createElement(o.coffee ? "button" : "div");
     el.className = "obj" + (o.screens ? " live" : "") + (o.panel || o.coffee || o.tool ? "" : " is-deco") + (o.mobileHide ? " m-hide" : "");
     el.dataset.obj = o.id;
-    el.style.cssText = `--x:${o.x}%;--y:${o.y}%;--w:${o.w}%;--r:${o.r}deg;--z:${o.z || 2};--delay:${0.15 + i * 0.07}s;--ratio:${o.ratio};--depth:${4 + (o.z || 2) * 3};`
+    el.style.cssText = `--x:${o.x}%;--y:${o.y}%;--w:${o.w}%;--r:${o.r}deg;--z:${o.z || 2};--delay:${0.15 + i * 0.07}s;--ratio:${o.ratio};`
       + (o.mobile ? `--order:${o.mobile.order};--mw:${o.mobile.mw || "80%"};${o.mobile.span ? "--mcol:1 / -1;" : ""}` : "");
     if (o.coffee) { el.type = "button"; el.dataset.coffee = ""; el.setAttribute("aria-label", "Cup of coffee. Drag it, then let go to spill it"); }
-    if (o.tool) {
-      el.type = "button"; el.dataset.tool = o.tool;
-      el.setAttribute("aria-label", o.tool === "pencil" ? "Pencil. Drag it to doodle on the desk" : "Eraser. Drag it over a doodle to rub it out");
-    }
+    if (o.tool) el.dataset.tool = "";
 
     const html = o.screens ? SCREENS[o.panel]() : [];
+    // the screens come first and the drawing goes over them: whatever is drawn is always on top
     el.innerHTML = `
       <div class="art">
-        <img class="frame" src="${o.img}" alt="" draggable="false">
+        ${(o.screens || []).map((s, n) => `<div class="screen${s.cls ? " " + s.cls : ""}" data-screen="${n}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%;${s.radius ? `border-radius:${s.radius};` : ""}${s.clip ? `clip-path:${s.clip};` : ""}"${s.inset ? ` data-inset="${s.inset}"` : ""}><div class="screen-in" inert>${html[n] || ""}</div></div>`).join("")}
+        ${o.stack ? "" : `<img class="frame" src="${o.img}" alt="" draggable="false">`}
         ${o.liquid ? `<img class="swirl" src="${o.swirl}" alt="" draggable="false" style="left:${o.liquid.x}%;top:${o.liquid.y}%;width:${o.liquid.w}%;height:${o.liquid.h}%">` : ""}
-        ${(o.screens || []).map((s, n) => `<div class="screen" data-screen="${n}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%;${s.radius ? `border-radius:${s.radius};` : ""}${s.clip ? `clip-path:${s.clip};` : ""}"${s.inset ? ` data-inset="${s.inset}"` : ""}><div class="screen-in" inert>${html[n] || ""}</div></div>`).join("")}
         ${(o.buttons || []).map((b) => `<button class="ctl" data-ctl="${b.act}" aria-label="${{ up: "Previous screenshot", down: "Next screenshot", left: "Previous screenshot", right: "Next screenshot", a: "Read about this game", b: "Back to the desk" }[b.act]}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%" inert></button>`).join("")}
       </div>
       ${o.panel ? `<button class="obj-hit" data-panel="${o.panel}" aria-label="Open the ${o.alt.toLowerCase()}: ${SECTION_NAMES[o.panel]}"></button>` : ""}
+      ${o.tool ? `
+        <button class="tool-end" type="button" data-end="erase" aria-label="Eraser end of the pencil. Drag it over a doodle to rub it out"></button>
+        <button class="tool-end" type="button" data-end="draw" aria-label="Pencil tip. Drag it to doodle on the desk"></button>` : ""}
       ${o.label ? `<span class="label${o.flip ? " flip" : ""}" style="--lx:${o.lx}%;--ly:${o.ly}%;--lr:${o.lr || 0}deg">${o.flip ? ARROW : ""}<span>${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</span></span>` : ""}`;
     stage.appendChild(el);
     if (o.panel && o.screens && !HERO[o.panel]) HERO[o.panel] = el;
@@ -680,6 +697,16 @@ function shotFor(obj) {
   const ox = desk.offsetLeft - scrollX, oy = desk.offsetTop - scrollY;
   return { ox: r.cx, oy: r.cy, dx: v.x + v.w / 2 - ox - r.cx, dy: v.y + v.h / 2 - oy - r.cy, r: -r.deg, z: zoomFor(r) };
 }
+/* the ID card has no page, so it isn't framed above the paper: it's zoomed into the middle of the screen */
+function cardShot() {
+  const card = HERO.card, d = deskOffset(card), w = card.offsetWidth, h = card.offsetHeight;
+  const cx = d.x + w / 2, cy = d.y + h / 2;
+  const z = Math.min((innerWidth - 160) / w, (innerHeight - 128) / h, 2);
+  const ox = desk.offsetLeft - scrollX, oy = desk.offsetTop - scrollY;
+  return { ox: cx, oy: cy, dx: innerWidth / 2 - ox - cx, dy: innerHeight * 0.5 - oy - cy, r: -(objAngle(card) * 180) / Math.PI, z };
+}
+const shotOf = (name) => (name === "card" ? cardShot() : shotFor(HERO[name]));
+
 async function moveCamera(next, kind) {
   const from = repivot(cam, next.ox, next.oy);
   desk.style.transformOrigin = `${next.ox}px ${next.oy}px`;
@@ -717,20 +744,41 @@ function renderPaper(name) {
   spy();
 }
 
+/* Put the page away before the camera moves on. It may be scrolled far down, so sliding it down
+   wouldn't clear the screen (a scrolled page still covers it all): it fades out where it is, then,
+   unseen, drops back below the screen and to the top, ready to slide up with the next page. */
+async function hidePaper() {
+  root.classList.add("is-leaving");
+  await wait(260);
+  paper.style.transition = "none";
+  root.classList.remove("is-reading", "is-leaving");
+  sheet.scrollTop = 0;
+  void paper.offsetWidth; // apply the drop now, without a transition
+  paper.style.transition = "";
+}
+
 async function openPanel(name, { from, instant } = {}) {
-  const obj = HERO[name];
+  const obj = HERO[name], card = name === "card";
   if (!obj || busy || name === current) return;
+  if (card && isMobile()) return; // on a phone the card is already full width
   busy = true;
   const switching = !!current;
   const kind = instant ? "jump" : switching ? "pan" : "in";
   if (!switching) opener = from || null;
-  if (switching && !instant) { root.classList.remove("is-reading"); await wait(380); }
+  if (switching && !instant && root.classList.contains("is-reading")) await hidePaper();
   current = name;
   root.classList.add("is-zoomed");
-  desk.style.setProperty("--mx", 0); desk.style.setProperty("--my", 0);
+  root.classList.toggle("is-card", card);
   setFocus(obj);
-  renderPaper(name);
   syncRail();
+  if (card) { // just the zoom: no page, no list on the left
+    document.title = "Aulia Agustina, Aulia's Desk";
+    await moveCamera(cardShot(), kind);
+    obj.focus({ preventScroll: true });
+    busy = false;
+    return;
+  }
+  renderPaper(name);
   document.title = `${SECTION_NAMES[name]}, Aulia's Desk`;
   const moving = moveCamera(shotFor(obj), kind);
   if (kind !== "jump") await wait(kind === "in" ? 420 : 560);
@@ -745,10 +793,10 @@ async function closePanel() {
   busy = true;
   const obj = HERO[current];
   current = null;
-  root.classList.remove("is-reading");
+  if (root.classList.contains("is-reading")) hidePaper(); // fades while the camera pulls back
   syncRail();
   setFocus(null);
-  root.classList.remove("is-zoomed");
+  root.classList.remove("is-zoomed", "is-card");
   document.title = "Aulia's Desk";
   await moveCamera({ ox: cam.ox, oy: cam.oy, dx: 0, dy: 0, r: 0, z: 1 }, "out");
   desk.style.transform = "";
@@ -805,11 +853,11 @@ sheet.addEventListener("scroll", () => {
 /* the header is see-through to clicks (so its screen and buttons work),
    so a wheel or swipe over it is passed on to the paper */
 addEventListener("wheel", (e) => {
-  if (!current || e.ctrlKey || e.target.closest(".paper, .rail")) return;
+  if (!current || current === "card" || e.ctrlKey || e.target.closest(".paper, .rail")) return;
   sheet.scrollBy({ top: e.deltaY * (e.deltaMode === 1 ? 16 : 1) });
 }, { passive: true });
 let touchY = null;
-addEventListener("touchstart", (e) => { touchY = current && !e.target.closest(".paper, .rail") ? e.touches[0].clientY : null; }, { passive: true });
+addEventListener("touchstart", (e) => { touchY = current && current !== "card" && !e.target.closest(".paper, .rail, .pile .is-top") ? e.touches[0].clientY : null; }, { passive: true });
 addEventListener("touchmove", (e) => {
   if (touchY === null) return;
   const y = e.touches[0].clientY;
@@ -817,6 +865,51 @@ addEventListener("touchmove", (e) => {
   touchY = y;
 }, { passive: true });
 addEventListener("touchend", () => { touchY = null; });
+
+/* ---------- Scroll through the desk (desktop) ----------
+   For anyone who'd rather not click: on the desk, scroll down and the camera zooms in on the ID card,
+   then on to each section in TOUR order. At the end of a page, keep scrolling and the camera moves on
+   to the next one (after the last, back to the desk); at the top of a page, keep scrolling up to go
+   back one. The card has no page, so a short scroll is enough to leave it either way.
+   It only counts once the scroll that brought you to the edge has stopped (armed), so a fast fling
+   to the bottom of a page never skips past the next one by accident. */
+const PULL = 320; // how far to keep scrolling past the end of a page, in wheel pixels
+let pullDown = 0, pullUp = 0, armed = { down: true, up: false }, armTimer = 0;
+function atEdges() {
+  if (current === "card") return { top: true, bottom: true };
+  if (!current) return { top: true, bottom: root.scrollHeight - innerHeight - scrollY < 2 };
+  return { top: sheet.scrollTop < 2, bottom: sheet.scrollTop + sheet.clientHeight >= sheet.scrollHeight - 2 };
+}
+function setPull(down, up = 0) {
+  pullDown = down; pullUp = up;
+  const cue = $(".paper-pull", paper);
+  if (cue) cue.style.setProperty("--pull", Math.min(1, down / PULL).toFixed(3));
+}
+function stepSection(dir) {
+  armed = { down: false, up: false };
+  setPull(0);
+  const n = (current ? TOUR.indexOf(current) : -1) + dir;
+  if (n < 0 || n >= TOUR.length) closePanel(); else go(TOUR[n]);
+}
+addEventListener("wheel", (e) => {
+  if (isMobile() || e.ctrlKey || e.target.closest(".rail")) return;
+  clearTimeout(armTimer);
+  armTimer = setTimeout(() => { // the scroll has stopped: whichever edge we're resting at can be pulled past
+    const ed = atEdges();
+    armed = { down: ed.bottom, up: ed.top && !!current };
+    if (!busy) setPull(0);
+  }, 220);
+  if (busy) { setPull(0); return; }
+  const dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1), ed = atEdges();
+  const need = !current ? 40 : current === "card" ? 60 : PULL; // no page to read: a short scroll moves on
+  if (dy > 0 && ed.bottom && armed.down) {
+    setPull(pullDown + dy);
+    if (pullDown >= need) stepSection(1);
+  } else if (dy < 0 && ed.top && armed.up) {
+    setPull(0, pullUp - dy);
+    if (pullUp >= need) stepSection(-1);
+  } else if (dy) setPull(0);
+}, { passive: true });
 
 /* ---------- Games (the console screen) ----------
    A slideshow of every game's screenshots. It moves on by itself (not with reduced motion);
@@ -832,18 +925,135 @@ function showShot(n) {
 }
 const readShownGame = () => jumpTo("games-" + CONTENT.games[SHOTS[shotIndex].gi].id);
 
-/* ---------- Hobbies (the polaroid) ---------- */
-let hobIndex = 0;
-function showHobby(n) {
-  const el = HERO.hobbies, all = CONTENT.hobbies;
-  hobIndex = (n + all.length) % all.length;
-  const h = all[hobIndex];
-  el.querySelector("[data-hob-img]").src = h.img;
-  el.querySelector("[data-hob-title]").textContent = h.title;
-  el.querySelector("[data-hob-note]").textContent = h.note;
-  el.querySelector("[data-hob-count]").textContent = `${hobIndex + 1} / ${all.length}`;
-  const photo = el.querySelector(".hob-photo");
-  photo.classList.remove("develop"); void photo.offsetWidth; photo.classList.add("develop");
+/* ---------- Hobbies (the pile of polaroids) ----------
+   pileOrder[0] is the card on top. Opened, drag the top card off the pile and it slides back in
+   underneath; a click, Enter or the right arrow does the same. The left arrow brings the last one back.
+   POSES: where each card lies, from the top of the pile down: x and y in % of a card, then degrees */
+const POSES = [[0, 0, 0], [-23, 6, -10], [23, 9, 9], [-7, -8, -5], [13, -6, 6], [-4, 4, 3], [5, 2, -3], [0, 3, 2]];
+let pileOrder = CONTENT.hobbies.map((_, i) => i), pileDrag = null, pileBusy = false;
+const pile = () => HERO.hobbies && HERO.hobbies.querySelector("[data-pile]");
+const pileCards = () => $$("[data-card]", pile());
+
+function layPile(instant) {
+  const cards = pileCards(), n = cards.length;
+  pileOrder.forEach((ci, k) => {
+    const c = cards[ci], [x, y, r] = POSES[Math.min(k, POSES.length - 1)], h = CONTENT.hobbies[ci];
+    c.style.transition = instant ? "none" : "";
+    c.style.zIndex = n - k;
+    c.style.transform = `translate(${x}%, ${y}%) rotate(${r}deg)`;
+    c.classList.toggle("is-top", !k);
+    if (k) { c.removeAttribute("tabindex"); c.removeAttribute("role"); c.removeAttribute("aria-label"); }
+    else {
+      c.tabIndex = 0; c.setAttribute("role", "button");
+      c.setAttribute("aria-label", `${h.title}: ${h.note}. Photo ${ci + 1} of ${n}. Press Enter for the next one`);
+    }
+  });
+}
+
+async function pileStep(dir, drag) {
+  if (pileBusy) return;
+  pileBusy = true;
+  play("slide", { volume: 0.7, rate: rand(0.94, 1.08) }); // paper sliding over paper
+  const cards = pileCards();
+  if (dir > 0) { // off the top, then back in at the bottom
+    const top = cards[pileOrder[0]], side = drag && drag.dx < 0 ? -1 : 1;
+    top.style.transition = "transform .26s cubic-bezier(.4, 0, 1, 1)";
+    top.style.transform = `translate(${side * 120}%, ${drag ? drag.dy : 0}px) rotate(${side * 16}deg)`;
+    await wait(240);
+    pileOrder.push(pileOrder.shift());
+  } else { // the bottom one comes back from the side, onto the top
+    pileOrder.unshift(pileOrder.pop());
+    const c = cards[pileOrder[0]];
+    c.style.transition = "none";
+    c.style.zIndex = cards.length + 1;
+    c.style.transform = "translate(-120%, 0) rotate(-16deg)";
+    void c.offsetWidth;
+  }
+  layPile();
+  pile().classList.add("is-used");
+  const h = CONTENT.hobbies[pileOrder[0]];
+  $("[data-pile-live]", pile()).textContent = `${h.title}: ${h.note}`;
+  await wait(200);
+  pileBusy = false;
+}
+
+function initPile() {
+  const p = pile();
+  if (!p) return;
+  layPile(true);
+  p.addEventListener("pointerdown", (e) => {
+    const card = e.target.closest(".pol.is-top");
+    if (!card || current !== "hobbies" || pileBusy || e.button !== 0) return;
+    e.preventDefault();
+    card.setPointerCapture(e.pointerId);
+    // the pile is laid out at its opened size, so this is ~1; it keeps the card under the pointer if not
+    const inner = p.parentElement, k = inner.offsetWidth / inner.getBoundingClientRect().width;
+    pileDrag = { card, x: e.clientX, y: e.clientY, k, dx: 0, dy: 0, vx: 0, t: performance.now() };
+    card.style.transition = "none";
+    card.classList.add("is-dragged");
+  });
+  p.addEventListener("pointermove", (e) => {
+    const d = pileDrag;
+    if (!d) return;
+    const now = performance.now(), dx = (e.clientX - d.x) * d.k, dy = (e.clientY - d.y) * d.k;
+    d.vx = (dx - d.dx) / Math.max(1, now - d.t); d.t = now; d.dx = dx; d.dy = dy;
+    d.card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.05}deg)`;
+  });
+  const up = (e) => {
+    const d = pileDrag;
+    if (!d) return;
+    pileDrag = null;
+    d.card.classList.remove("is-dragged");
+    if (e.type === "pointercancel") { layPile(); return; }
+    const far = Math.abs(d.dx) > d.card.offsetWidth * 0.3 || Math.abs(d.vx) > 0.6;
+    if (Math.hypot(d.dx, d.dy) < 6) pileStep(1); // a click
+    else if (far) pileStep(1, d);
+    else layPile(); // not far enough: it goes back on the pile
+  };
+  p.addEventListener("pointerup", up);
+  p.addEventListener("pointercancel", up);
+  p.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest(".pol.is-top")) { e.preventDefault(); pileStep(1); }
+  });
+}
+
+/* ---------- Sounds ----------
+   Short sounds in assets/sounds (from New assets/*.wav): the coffee hitting something, the pencil
+   scratching (and its eraser rubbing), electronics shorting out, a polaroid sliding off the pile, and the console's buttons. They're played with Web Audio, so they start at once and
+   can overlap. Browsers only allow sound after a click or a key press, so the player starts on the
+   first one; the files are fetched right away so they're ready by then. */
+const SOUNDS = {
+  spill: "assets/sounds/spill.mp3", glitch: "assets/sounds/glitch.mp3", pencil: "assets/sounds/pencil.wav",
+  slide: "assets/sounds/slide.mp3", click: "assets/sounds/click.mp3", eraser: "assets/sounds/eraser.wav",
+};
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+const sfxData = {}, sfx = {};
+let actx = null;
+if (AudioCtx) Object.entries(SOUNDS).forEach(([k, url]) => { sfxData[k] = fetch(url).then((r) => r.arrayBuffer()).catch(() => null); });
+function startAudio() {
+  if (actx || !AudioCtx) return;
+  actx = new AudioCtx();
+  Object.entries(sfxData).forEach(([k, data]) => data.then((b) => b && actx.decodeAudioData(b)).then((buf) => { if (buf) sfx[k] = buf; }).catch(() => {}));
+}
+addEventListener("pointerdown", startAudio, true);
+addEventListener("keydown", startAudio, true);
+/* play a sound; returns its gain (volume) so it can be changed or faded while it plays */
+function play(name, { volume = 1, rate = 1, delay = 0 } = {}) {
+  if (!actx || !sfx[name]) return null;
+  if (actx.state === "suspended") actx.resume();
+  const src = actx.createBufferSource(), gain = actx.createGain();
+  src.buffer = sfx[name];
+  src.playbackRate.value = rate;
+  gain.gain.value = volume;
+  src.connect(gain).connect(actx.destination);
+  src.start(actx.currentTime + delay);
+  gain.src = src;
+  return gain;
+}
+function fadeOut(gain, s = 0.06) {
+  if (!gain) return;
+  gain.gain.setTargetAtTime(0, actx.currentTime, s / 3);
+  gain.src.stop(actx.currentTime + s);
 }
 
 /* ---------- Coffee ----------
@@ -899,7 +1109,7 @@ function initCoffee() {
     justDragged = moved;
     held = null;
     cup.classList.remove("is-held");
-    if (moved && cupFull && e.type === "pointerup") pour(e.clientX, e.clientY);
+    if (moved && cupFull && e.type === "pointerup") pour();
     else setTilt(0, 0);
   };
   cup.addEventListener("pointerup", drop);
@@ -908,11 +1118,7 @@ function initCoffee() {
     if (justDragged) { justDragged = false; return; }
     if (pouring) return;
     if (!cupFull) { refill(); return; }
-    if (e.detail === 0) { // keyboard: Enter tips it over where it stands
-      const r = cup.getBoundingClientRect();
-      pour(r.left + r.width / 2, r.top + r.height / 2);
-      return;
-    }
+    if (e.detail === 0) { pour(); return; } // keyboard: Enter tips it over where it stands
     wobble(cup);
     toast("Hot coffee. Careful where you put it down.");
   });
@@ -937,14 +1143,21 @@ function tiltLoop() {
   requestAnimationFrame(tiltLoop);
 }
 
-function pour(x, y) {
+/* The cup tips over downwards (towards the bottom of the screen), leaning a little the way it last
+   moved, and the coffee lands just below it, at its bottom rim. Measured from the cup itself, not from
+   where the pointer holds it (grab it by the edge and that's half a cup away). */
+function pour() {
   pouring = true;
   cup.classList.add("is-pouring");
+  const lean = cupDir.x * 0.35, n = Math.hypot(lean, 1);
+  cupDir = { x: lean / n, y: 1 / n };
   setTilt(52, cupDir.x * 10, cupDir.y * 10);
-  const reach = cup.getBoundingClientRect().width * 0.5;
-  const px = x + cupDir.x * reach, py = y + cupDir.y * reach;
+  const r = cup.getBoundingClientRect();
+  const c = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+  const lip = { x: c.x + cupDir.x * c.w * 0.45, y: c.y + cupDir.y * c.h * 0.45 };
   setTimeout(() => {
-    spillAt(px, py);
+    play("spill", { volume: 0.8, rate: rand(0.95, 1.05) });
+    spillAt(lip, c);
     cupFull = false;
     cup.classList.add("is-empty");
     cup.querySelector(".frame").src = cupDef.empty;
@@ -961,12 +1174,36 @@ function refill() {
   toast("Fresh cup. Careful this time.");
 }
 
-/* what's under the spill */
-function spillAt(x, y) {
-  const hit = document.elementsFromPoint(x, y).find((el) => !cup.contains(el) && !el.closest(".label") && el.closest(".stage > .obj, .stage > .idcard"));
-  const target = hit ? hit.closest(".stage > .obj, .stage > .idcard") : null;
+/* the topmost thing on the desk at a point on the screen (the pencil and the labels don't count:
+   the coffee runs past them onto what's underneath) */
+function objAt(x, y) {
+  for (const el of document.elementsFromPoint(x, y)) {
+    if (cup.contains(el) || el.closest(".label, [data-tool]")) continue;
+    const o = el.closest(".stage > .obj, .stage > .idcard");
+    if (o) return o;
+  }
+  return null;
+}
+/* What's under the spill. Not one point: the rim (where it pours, counts most), the middle of the
+   cup and four points around it each vote for what they're over. Anything the rim alone, or the
+   middle and one more point, lands on gets the coffee; the bare desk only when nothing does. */
+function spillAt(lip, c) {
+  const pts = [[lip.x, lip.y, 3], [c.x, c.y, 2]];
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => pts.push([c.x + a * c.w * 0.28, c.y + b * c.h * 0.28, 1]));
+  const votes = new Map();
+  pts.forEach((p) => { const o = objAt(p[0], p[1]); p.push(o); if (o) votes.set(o, (votes.get(o) || 0) + p[2]); });
+  let target = null, best = 0;
+  votes.forEach((v, o) => { if (v > best) { best = v; target = o; } });
+  if (best < 3) target = null;
+  // where it lands: the rim if that's on the target, else the middle of the points that are
+  let x = lip.x, y = lip.y;
+  if (target && pts[0][3] !== target) {
+    const on = pts.filter((p) => p[3] === target);
+    x = on.reduce((t, p) => t + p[0], 0) / on.length;
+    y = on.reduce((t, p) => t + p[1], 0) / on.length;
+  }
   const id = target ? (target.classList.contains("idcard") ? "idcard" : target.dataset.obj) : null;
-  if (!target || target.dataset.tool) { puddle(x, y); return; }
+  if (!target) { puddle(x, y); return; }
   if (id === "phone") { splashPhone(target, x, y); toast("It's water-resistant. Just sticky now."); return; }
   stain(target, x, y);
   if (id === "laptop" || id === "console") { short(target); toast(id === "laptop" ? "The laptop did not like that." : "Game over."); return; }
@@ -1003,7 +1240,9 @@ function stain(target, x, y) {
   const host = target.classList.contains("idcard") ? target : target.querySelector(".art");
   let box = host.querySelector(":scope > .stains");
   if (!box) { box = document.createElement("div"); box.className = "stains"; box.setAttribute("aria-hidden", "true"); host.appendChild(box); }
-  const p = localPoint(target, x, y);
+  // kept a little inside the object, so a stain near its edge isn't cut off by the edge of its box
+  const p = localPoint(target, x, y), keep = (v) => Math.max(14, Math.min(86, v));
+  p.x = keep(p.x); p.y = keep(p.y);
   const s = document.createElement("span");
   s.className = "stain";
   s.style.cssText = `left:${p.x}%;top:${p.y}%;--rot:${Math.round(rand(0, 360))}deg;--s:${rand(0.85, 1.25).toFixed(2)}`;
@@ -1031,6 +1270,7 @@ function splashPhone(phone, x, y) {
 
 /* electronics: the screen shorts out for a moment, then stays a bit broken */
 function short(obj) {
+  if (!obj.classList.contains("is-broken")) play("glitch", { volume: 0.6, delay: 0.12 }); // only the first time it breaks
   obj.querySelectorAll(".screen").forEach((s) => {
     if (!s.querySelector(".glitch")) { const g = document.createElement("div"); g.className = "glitch"; g.setAttribute("aria-hidden", "true"); s.appendChild(g); }
   });
@@ -1038,8 +1278,9 @@ function short(obj) {
   setTimeout(() => obj.classList.remove("is-shorting"), reduceMotion ? 0 : 1400);
 }
 
-/* ---------- Pencil and eraser ----------
-   Drag the pencil to doodle anywhere on the page; drag the eraser over a doodle to rub it out.
+/* ---------- Pencil ----------
+   Grab the pencil by its tip to doodle anywhere on the page, or by its eraser to rub doodles out.
+   Each half of the pencil is its own button (.tool-end); the half you press picks the mode.
    The canvas covers the whole .desk (so it moves with the camera), under the objects.
    Points are kept in stage widths/heights from the stage's corner (they can go past its edges),
    so the doodles stay put next to the objects when the window is resized. */
@@ -1054,21 +1295,27 @@ function initDoodles() {
     el.addEventListener("pointerdown", (e) => {
       if (current || isMobile() || e.button !== 0) return;
       e.preventDefault();
-      const d = def(el);
-      tool = { el, d, stroke: { erase: d.tool === "eraser", pts: [] } };
+      const d = def(el), end = e.target.closest(".tool-end");
+      const erase = end ? end.dataset.end === "erase" : localPoint(el, e.clientX, e.clientY).x < 50;
+      tool = { el, d, anchor: erase ? d.tail : d.tip, stroke: { erase, pts: [] } };
       strokes.push(tool.stroke);
       el.setPointerCapture(e.pointerId);
       el.style.animation = "none"; // so its rotation follows --r
       el.classList.add("is-held");
-      if (d.tool === "pencil") el.style.setProperty("--r", "135deg"); // held like a pen, tip down to the left
+      el.dataset.mode = erase ? "erase" : "draw";
+      // held like a pen, the end you grabbed pointing down to the left
+      el.style.setProperty("--r", erase ? "-45deg" : "135deg");
       moveTool(e);
     });
     el.addEventListener("pointermove", (e) => { if (tool && tool.el === el) moveTool(e); });
     const up = () => {
       if (!tool || tool.el !== el) return;
       el.classList.remove("is-held");
+      delete el.dataset.mode;
+      el.style.setProperty("--r", tool.d.r + "deg"); // put down where you let go, lying the usual way
       if (tool.stroke.pts.length < 2) strokes.pop();
       tool = null;
+      stopScratch();
     };
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
@@ -1081,7 +1328,7 @@ function sizeDoodles() {
   dctx = doodles.getContext("2d");
   dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   dctx.clearRect(0, 0, w, h);
-  // where the stage's corner sits on the desk (offsets ignore the camera and the parallax)
+  // where the stage's corner sits on the desk (offsets ignore the camera)
   dOrigin = [0, 0];
   for (let n = stage; n && n !== desk; n = n.offsetParent) { dOrigin[0] += n.offsetLeft; dOrigin[1] += n.offsetTop; }
   strokes.forEach((s) => { for (let i = 1; i < s.pts.length; i++) drawSegment(s, i); });
@@ -1097,14 +1344,38 @@ function drawSegment(s, i) {
   dctx.lineTo(dOrigin[0] + b[0] * w, dOrigin[1] + b[1] * h);
   dctx.stroke();
 }
-/* put the tool under the pointer: the pencil by its tip, the eraser by its middle */
+/* the scratch of the pencil (or the rub of its eraser): a very short sound (0.1 s) plays again and
+   again while you keep moving, a little higher or lower each time, louder the faster you go. It fades
+   out as soon as you stop moving, even if you're still holding it, and when you let go.
+   The two are WAV, not MP3: MP3 adds a little silence at both ends, which a sound this short can't spare */
+let scratching = null, lastScratch = 0, scratchLevel = 0.3, scratchSound = "pencil", scratchIdle = 0;
+function scratch(speed, sound) {
+  lastScratch = performance.now();
+  clearTimeout(scratchIdle);
+  scratchIdle = setTimeout(stopScratch, 70); // no movement for a moment: quiet now
+  scratchSound = sound;
+  scratchLevel = Math.min(0.55, 0.14 + speed * 0.35);
+  if (scratching) scratching.gain.setTargetAtTime(scratchLevel, actx.currentTime, 0.03);
+  else scratchAgain();
+}
+function scratchAgain() {
+  const g = scratching = play(scratchSound, { volume: scratchLevel, rate: rand(0.9, 1.12) });
+  if (g) g.src.onended = () => {
+    if (scratching !== g) return; // already faded out (let go), or replaced
+    scratching = null;
+    if (tool && performance.now() - lastScratch < 70) scratchAgain(); // still moving: once more
+  };
+}
+function stopScratch() { clearTimeout(scratchIdle); if (scratching) { fadeOut(scratching, 0.04); scratching = null; } }
+
+/* put the pencil under the pointer by the end you're holding */
 function moveTool(e) {
-  const { el, d, stroke } = tool;
+  const { el, d, anchor, stroke } = tool;
   const r = stage.getBoundingClientRect(), k = stage.offsetWidth / r.width;
   const px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k;
   const W = el.offsetWidth, H = el.offsetHeight;
   const a = (parseFloat(el.style.getPropertyValue("--r")) || d.r) * (Math.PI / 180);
-  const tx = d.tip ? (d.tip[0] - 0.5) * W : 0, ty = d.tip ? (d.tip[1] - 0.5) * H : 0;
+  const tx = (anchor[0] - 0.5) * W, ty = (anchor[1] - 0.5) * H;
   const cx = px - (tx * Math.cos(a) - ty * Math.sin(a)), cy = py - (tx * Math.sin(a) + ty * Math.cos(a));
   el.style.setProperty("--x", ((cx - W / 2) / stage.offsetWidth) * 100 + "%");
   el.style.setProperty("--y", ((cy - H / 2) / stage.offsetHeight) * 100 + "%");
@@ -1112,9 +1383,15 @@ function moveTool(e) {
   const c = doodles.getBoundingClientRect(), kc = doodles.offsetWidth / c.width;
   const pt = [((e.clientX - c.left) * kc - dOrigin[0]) / stage.offsetWidth, ((e.clientY - c.top) * kc - dOrigin[1]) / stage.offsetHeight];
   const last = stroke.pts[stroke.pts.length - 1];
-  if (last && Math.hypot((pt[0] - last[0]) * stage.offsetWidth, (pt[1] - last[1]) * stage.offsetHeight) < 1.5) return;
+  const dist = last ? Math.hypot((pt[0] - last[0]) * stage.offsetWidth, (pt[1] - last[1]) * stage.offsetHeight) : 0;
+  if (last && dist < 1.5) return;
   stroke.pts.push(pt);
   if (stroke.pts.length > 1) drawSegment(stroke, stroke.pts.length - 1);
+  if (last) { // px per ms
+    const dt = Math.max(8, e.timeStamp - (tool.t || e.timeStamp - 16));
+    scratch(dist / dt, stroke.erase ? "eraser" : "pencil");
+  }
+  tool.t = e.timeStamp;
 }
 
 /* ---------- Events ---------- */
@@ -1125,11 +1402,10 @@ document.addEventListener("click", (e) => {
   if (current === "games" && e.target.closest("[data-game-screen]")) { readShownGame(); return; }
   const jump = e.target.closest("[data-jump]");
   if (jump) { e.preventDefault(); jumpTo(jump.dataset.jump); return; }
-  const hob = e.target.closest("[data-hob]");
-  if (hob) { showHobby(hobIndex + +hob.dataset.hob); return; }
   const ctl = e.target.closest("[data-ctl]");
   if (ctl) {
     const a = ctl.dataset.ctl;
+    play("click", { volume: 0.8, rate: rand(0.96, 1.06) });
     if (a === "b") closePanel();
     else if (a === "a") readShownGame();
     else showShot(shotIndex + (a === "left" || a === "up" ? -1 : 1));
@@ -1149,10 +1425,14 @@ document.addEventListener("keydown", (e) => {
   if (current === "games" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
     e.preventDefault();
     showShot(shotIndex + (e.key === "ArrowLeft" ? -1 : 1));
+    // the arrow keys are the console's d-pad: press it, click and all
+    const ctl = HERO.games.querySelector(`[data-ctl="${e.key === "ArrowLeft" ? "left" : "right"}"]`);
+    if (ctl) { ctl.classList.remove("pressed"); void ctl.offsetWidth; ctl.classList.add("pressed"); }
+    play("click", { volume: 0.8, rate: rand(0.96, 1.06) });
   }
   if (current === "hobbies" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
     e.preventDefault();
-    showHobby(hobIndex + (e.key === "ArrowLeft" ? -1 : 1));
+    pileStep(e.key === "ArrowLeft" ? -1 : 1);
   }
 });
 
@@ -1161,21 +1441,6 @@ window.addEventListener("popstate", () => {
   if (s) openPanel(s); else closePanel();
 });
 
-/* parallax: on the desk, objects drift a little with the pointer; taller things drift more */
-if (!reduceMotion && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  let raf = 0;
-  addEventListener("pointermove", (e) => {
-    if (current || raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = 0;
-      if (current) return;
-      desk.style.setProperty("--mx", ((e.clientX / innerWidth) * 2 - 1).toFixed(3));
-      desk.style.setProperty("--my", ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
-    });
-  });
-  document.addEventListener("pointerleave", () => { desk.style.setProperty("--mx", 0); desk.style.setProperty("--my", 0); });
-}
-
 let resizeT;
 addEventListener("resize", () => {
   clearTimeout(resizeT);
@@ -1183,14 +1448,17 @@ addEventListener("resize", () => {
     fitDesk();
     layoutScreens();
     sizeDoodles();
-    if (current) moveCamera(shotFor(HERO[current]), "jump");
+    if (current === "card" && isMobile()) closePanel();
+    else if (current) moveCamera(shotOf(current), "jump");
   }, 120);
 });
 
 renderDesk();
+HERO.card = $(".idcard"); // the ID card zooms in too, but has no page
 renderRail();
 initCoffee();
 initDoodles();
+initPile();
 fitDesk();
 document.fonts && document.fonts.ready.then(() => { fitDesk(); layoutScreens(); });
 layoutScreens();

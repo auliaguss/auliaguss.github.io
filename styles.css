@@ -73,9 +73,6 @@ button { font: inherit; color: inherit; }
   position: relative;
   width: min(100%, calc((100vh - 2 * var(--pad)) * 1.6));
   padding: 2.2% 2%;
-  /* parallax: the desk drifts the opposite way to the objects */
-  translate: calc(var(--mx, 0) * -5px) calc(var(--my, 0) * -5px);
-  transition: translate .8s var(--rise);
 }
 .stage {
   position: relative;
@@ -94,73 +91,64 @@ button { font: inherit; color: inherit; }
 .is-zoomed .stage::after { opacity: 1; }
 
 .hint {
-  position: absolute; left: 36%; bottom: 0; margin: 0;
+  position: absolute; left: 32%; bottom: 0; margin: 0;
   font-family: var(--hand); font-size: clamp(16px, 1.6cqw, 26px);
   color: var(--ink-soft);
   transform: rotate(-1.5deg);
 }
 
-/* everything on the stage drifts with the pointer (parallax) and goes out of focus when you open something */
-.stage > .spill { --depth: 3; }
-.stage > .obj, .stage > .idcard, .stage > .spill {
-  translate: calc(var(--mx, 0) * var(--depth, 6) * 1px) calc(var(--my, 0) * var(--depth, 6) * 1px);
-  transition: translate .8s var(--rise), filter .6s ease;
-}
+/* everything on the stage stays put (no drifting with the pointer) and goes out of focus when you open something */
+.stage > .obj, .stage > .idcard, .stage > .spill { transition: filter .6s ease; }
 .is-zoomed .stage > :not(.is-focus) { filter: blur(4px); }
 .is-zoomed .stage > .is-focus { z-index: 50; }
 
 /* ---------- ID card ---------- */
 .idcard {
-  --depth: 8;
+  --u: .052cqw;  /* one pixel of idcard.webp (311 × 479): the drawing is scaled by this */
   position: absolute;
-  left: 2.5%; top: 5%; width: 35%;
-  background: var(--paper);
-  border-radius: 1.3cqw;
-  border: 1px solid rgba(31, 35, 64, .12);
-  box-shadow: 0 1px 2px rgba(31, 35, 64, .08), 0 2.4cqw 3.6cqw -1.2cqw rgba(31, 35, 64, .24);
+  left: 1%; top: 4%; width: 33%;
+  border-radius: calc(var(--u) * 26);
   transform: rotate(-2.5deg);
   z-index: 3;
   animation: settle .6s cubic-bezier(.2,.9,.3,1.2) both;
 }
-.lanyard { /* the strap, running off the top of the desk */
-  position: absolute; left: 50%; bottom: calc(100% - 1.2cqw);
-  width: 2.2cqw; height: 12cqw;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 1.4cqw, rgba(31,35,64,.14) 1.4cqw 1.55cqw),
-    linear-gradient(90deg, var(--ink) 0 22%, var(--mark) 22% 78%, var(--ink) 78%);
-  border-radius: .3cqw .3cqw 0 0;
-  transform: translateX(-50%) rotate(18deg);
-  transform-origin: 50% 100%;
-  z-index: -1;
-}
-.lanyard::after { /* metal clip */
-  content: ""; position: absolute; left: 50%; bottom: -.4cqw;
-  width: 3.2cqw; height: 1.8cqw; transform: translateX(-50%);
-  background: #D7DAE4; border: .15cqw solid #9AA0B6; border-radius: .5cqw;
+/* The drawn card, stretched to fit the text by its middle only (border-image), so the crayon outline,
+   the corners and the blue band keep their shape. Slices, in pixels of idcard.webp:
+   96 from the top (the band), 30 right, 36 bottom, 36 left */
+.idcard::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  border-style: solid;
+  border-width: calc(var(--u) * 96) calc(var(--u) * 30) calc(var(--u) * 36) calc(var(--u) * 36);
+  border-image: url("assets/objects/idcard.webp?v=2") 96 30 36 36 fill stretch;
+  filter: var(--lift);
 }
 .id-band {
   position: relative;
   display: flex; justify-content: space-between; align-items: center;
-  background: var(--ink); color: var(--paper);
-  padding: 1.1cqw 1.6cqw 1cqw;
-  border-radius: 1.2cqw 1.2cqw 0 0;
+  height: calc(var(--u) * 88);
+  padding: calc(var(--u) * 12) calc(var(--u) * 40) 0 calc(var(--u) * 46);
+  color: var(--paper);
   font-size: max(11px, .95cqw);
 }
+/* the slot punched through the band, drawn separately (idcard-hole.webp) so it doesn't stretch */
 .id-slot {
-  position: absolute; left: 50%; top: .7cqw; width: 4.4cqw; height: 1cqw;
+  position: absolute; left: 50%; top: calc(var(--u) * 18);
+  width: calc(var(--u) * 90); height: calc(var(--u) * 38);
   transform: translateX(-50%);
-  background: var(--desk); border-radius: 1cqw;
+  background: url("assets/objects/idcard-hole.webp?v=2") center / 100% 100%;
 }
 .id-org { font-family: var(--hand); font-weight: 700; font-size: max(14px, 1.35cqw); }
-.id-year { font-variant-numeric: tabular-nums; opacity: .75; }
+.id-year { font-variant-numeric: tabular-nums; opacity: .8; }
 .id-body {
   display: grid; grid-template-columns: 27% 1fr; gap: 1.6cqw;
-  padding: 1.6cqw 1.6cqw 1cqw;
+  padding: 1.5cqw calc(var(--u) * 22 + 1.3cqw) 1cqw calc(var(--u) * 26 + 1.3cqw);
 }
 .id-photo {
-  width: 100%; aspect-ratio: 5 / 6; object-fit: cover;
-  border: 1px solid rgba(31, 35, 64, .16); border-radius: .6cqw;
-  background: var(--sky);
+  width: 100%; aspect-ratio: 5 / 6;
+  object-fit: contain; object-position: 50% 100%;
+  padding: 7% 1% 0;
+  border: 1.5px solid rgba(31, 35, 64, .5); border-radius: .5cqw;
+  background: #D9E9FA;
 }
 .id-info h1 {
   font-size: clamp(22px, 2.75cqw, 44px);
@@ -176,8 +164,9 @@ button { font: inherit; color: inherit; }
 .id-fields dd { margin: 0; font-weight: 600; }
 .id-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 1cqw;
-  padding: .9cqw 1.6cqw 1.4cqw;
-  border-top: 1px dashed rgba(31, 35, 64, .2);
+  margin: 0 calc(var(--u) * 22 + 1.3cqw) 0 calc(var(--u) * 26 + 1.3cqw);
+  padding: .9cqw 0 calc(var(--u) * 22 + 1.1cqw);
+  border-top: 1.5px dashed rgba(31, 35, 64, .22);
 }
 /* Instagram, TikTok, email */
 .id-links { display: flex; gap: .55cqw; }
@@ -189,6 +178,8 @@ button { font: inherit; color: inherit; }
   transition: transform .15s, background .15s;
 }
 .id-link:hover { background: var(--mark); transform: translateY(-2px); }
+/* the links and the button sit above the card's zoom button (.id-hit), so they still work */
+.id-links, .id-foot .btn { position: relative; z-index: 4; }
 .id-link svg { width: 48%; height: 48%; }
 .id-foot .btn { font-size: clamp(12px, .95cqw, 15px); padding: .45em .9em; }
 
@@ -205,12 +196,19 @@ button { font: inherit; color: inherit; }
 .art {
   position: relative;
   aspect-ratio: var(--ratio);
-  transition: transform .25s cubic-bezier(.2,.9,.3,1.3);
+  isolation: isolate;
+  /* the shadow is cast by the whole object (drawing and screen together), so the see-through
+     screen holes don't throw a shadow onto their own content */
+  filter: var(--lift);
+  transition: transform .25s cubic-bezier(.2,.9,.3,1.3), filter .25s;
 }
-.frame { position: absolute; inset: 0; width: 100%; height: 100%; filter: var(--lift); transition: filter .25s; }
+/* the drawing: always on top of its screens (they show through its see-through holes) */
+.frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* the book's pages aren't holes: the covers are printed on them, so the paper is laid over them */
+[data-obj="notebook"] .frame { mix-blend-mode: multiply; }
 button.obj, .obj:has(.obj-hit) { cursor: pointer; }
 .obj:has(.obj-hit:hover) .art, .obj:has(.obj-hit:focus-visible) .art, button.obj:hover .art { transform: translate(-4px, -8px) scale(1.03); }
-.obj:has(.obj-hit:hover) .frame, button.obj:hover .frame { filter: var(--lift-hover); }
+.obj:has(.obj-hit:hover) .art, button.obj:hover .art { filter: var(--lift-hover); }
 .is-zoomed .obj .art { transform: none !important; }
 .obj.is-deco { pointer-events: none; }
 
@@ -222,6 +220,14 @@ button.obj, .obj:has(.obj-hit) { cursor: pointer; }
 }
 .obj-hit:focus-visible { outline-offset: 6px; box-shadow: none; }
 .is-focus .obj-hit { display: none; }
+/* the ID card lifts a little on hover too. Its rotation comes from the settle animation, so the lift
+   uses scale, which the animation doesn't touch */
+.stage > .idcard { transition: filter .6s ease, scale .25s cubic-bezier(.2,.9,.3,1.3); }
+.idcard:has(.id-hit:hover), .idcard:has(.id-hit:focus-visible) { scale: 1.02; }
+.idcard:has(.id-hit:hover)::before { filter: var(--lift-hover); }
+.idcard:focus { outline: none; }
+/* zoomed in on the card: just the card, no list on the left */
+html.is-card .rail { visibility: hidden; opacity: 0; transition-delay: 0s; }
 
 /* a screen on a drawing: content is laid out at its opened size, then scaled down */
 .screen {
@@ -284,8 +290,8 @@ button.obj, .obj:has(.obj-hit) { cursor: pointer; }
 .obj[data-coffee].is-held, .obj[data-coffee].is-pouring { cursor: grabbing; z-index: 60; translate: none; }
 .obj[data-coffee].is-held .art { transform: translate(-5px, -12px) scale(1.07) perspective(700px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform .12s linear; }
 .obj[data-coffee].is-pouring .art { transform: translate(-5px, -12px) scale(1.07) perspective(700px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform .24s cubic-bezier(.5,0,.8,.4); }
-.obj[data-coffee].is-held .frame, .obj[data-coffee].is-pouring .frame { filter: var(--lift-hover); }
-.swirl { position: absolute; pointer-events: none; border-radius: 50%; animation: swirl 16s linear infinite; transition: opacity .25s, translate .2s ease-out; translate: var(--slosh-x, 0) var(--slosh-y, 0); }
+.obj[data-coffee].is-held .art, .obj[data-coffee].is-pouring .art { filter: var(--lift-hover); }
+.swirl { position: absolute; z-index: 1; pointer-events: none; border-radius: 50%; animation: swirl 16s linear infinite; transition: opacity .25s, translate .2s ease-out; translate: var(--slosh-x, 0) var(--slosh-y, 0); }
 .is-empty .swirl { opacity: 0; }
 @keyframes swirl { to { transform: rotate(360deg); } }
 
@@ -313,7 +319,7 @@ button.obj, .obj:has(.obj-hit) { cursor: pointer; }
 @keyframes spread { from { scale: .15; opacity: 0; } 30% { opacity: 1; } to { scale: 1; } }
 
 /* a stain soaked into whatever it landed on (it moves, turns, and zooms with the object) */
-.stains { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; border-radius: inherit; }
+.stains { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; border-radius: inherit; }
 .stain {
   position: absolute; width: calc(var(--s, 1) * 6.5cqw); aspect-ratio: 125 / 100;
   transform: translate(-50%, -50%) rotate(var(--rot));
@@ -390,11 +396,25 @@ button.obj, .obj:has(.obj-hit) { cursor: pointer; }
 @keyframes tear { 0%, 100% { opacity: 0; } 5% { opacity: 1; top: 18%; } 8% { top: 64%; height: 6%; } 11% { opacity: 0; } 50% { opacity: 1; top: 42%; height: 16%; } 55% { opacity: 0; } }
 @keyframes snow { 0%, 100% { opacity: 0; } 7% { opacity: .55; background-position: 0 0; } 9% { opacity: .35; background-position: 13px 5px; } 11% { opacity: 0; } }
 
-/* pencil and eraser: drag to doodle on the desk, or rub it out */
-.obj[data-tool] { cursor: grab; touch-action: none; transition: transform .2s ease-out, translate .8s var(--rise), filter .6s ease; }
-.obj[data-tool].is-held { cursor: grabbing; z-index: 60; translate: none; }
+/* the pencil: grab the tip to doodle on the desk, grab the eraser to rub it out */
+.obj[data-tool] { touch-action: none; transition: transform .2s ease-out, filter .6s ease; }
+.obj[data-tool].is-held { z-index: 60; }
+.obj[data-tool] .art { transform-origin: 50% 50%; }
 .obj[data-tool].is-held .art { transform: translate(-3px, -6px); }
-.obj[data-tool].is-held .frame { filter: var(--lift-hover); }
+.obj[data-tool].is-held .art { filter: var(--lift-hover); }
+/* each half is a button; the end you point at lifts a little, as if you're about to pick it up by it */
+.tool-end {
+  position: absolute; top: -45%; height: 190%; width: 50%; z-index: 3;
+  border: 0; padding: 0; background: none; border-radius: 10px;
+  cursor: grab;
+}
+.tool-end[data-end="erase"] { left: 0; }
+.tool-end[data-end="draw"] { left: 50%; }
+.is-held .tool-end { cursor: grabbing; }
+.tool-end:focus-visible { outline-offset: 0; box-shadow: none; }
+.obj[data-tool]:not(.is-held):has([data-end="erase"]:is(:hover, :focus-visible)) .art { transform: translateY(-3px) rotate(3deg); transform-origin: 85% 50%; }
+.obj[data-tool]:not(.is-held):has([data-end="draw"]:is(:hover, :focus-visible)) .art { transform: translateY(-3px) rotate(-3deg); transform-origin: 15% 50%; }
+.obj[data-tool]:not(.is-held):has(.tool-end:hover) .art { filter: var(--lift-hover); }
 /* covers the whole page; comes before .mat, so it paints under everything on the desk */
 .doodles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: filter .6s ease; }
 .is-zoomed .doodles { filter: blur(4px); }
@@ -505,6 +525,8 @@ button.obj, .obj:has(.obj-hit) { cursor: pointer; }
   outline: none;
 }
 .is-reading .paper { transform: none; transition: transform .85s var(--rise); }
+/* moving on: the page fades out where it is (see hidePaper in app.js) */
+.is-leaving .paper { opacity: 0; transform: translateY(48px); transition: opacity .25s ease, transform .25s ease-in; }
 .paper a:not(.btn):not(.rail-link) { text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .paper a:not(.btn):hover { background: linear-gradient(var(--mark), var(--mark)) 0 90% / 100% 40% no-repeat; }
 
@@ -604,18 +626,9 @@ button.obj, .obj:has(.obj-hit) { cursor: pointer; }
   box-shadow: 0 1px 2px rgba(31,35,64,.16), 8px 16px 26px -10px rgba(31,35,64,.4);
 }
 
-/* hobbies */
-.polaroids { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 34px 28px; margin-top: 44px; }
-.polaroids figure {
-  margin: 0; padding: 10px 10px 16px; background: var(--paper);
-  border: 1px solid rgba(31,35,64,.06);
-  box-shadow: 0 1px 2px rgba(31,35,64,.1), 0 14px 26px -12px rgba(31,35,64,.32);
-  transform: rotate(var(--t));
-}
-.polaroids img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #E9E8E2; }
-.polaroids figcaption { text-align: center; margin-top: 10px; font-family: var(--hand); }
-.polaroids b { display: block; font-size: 26px; line-height: 1; }
-.polaroids span { font-size: 18px; color: var(--ink-soft); }
+/* hobbies: every photo in its own drawn polaroid (see .pol) */
+.polaroids { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 30px 26px; margin-top: 44px; }
+.polaroids .pol { transform: rotate(var(--t)); filter: var(--lift); }
 
 /* code: the archive */
 .archive { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; margin-top: 26px; }
@@ -636,6 +649,17 @@ button.obj, .obj:has(.obj-hit) { cursor: pointer; }
 .paper-next img { height: 62px; width: 78px; object-fit: contain; transition: transform .25s cubic-bezier(.2,.9,.3,1.4); }
 .paper-next a:hover img { transform: rotate(-6deg) scale(1.06); }
 .paper-next small { display: block; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--ink-soft); margin-bottom: 4px; }
+/* at the very end of the page: keep scrolling to move on. The highlighter fills up as you pull (--pull, 0 to 1) */
+.paper-pull { margin: 40px 0 0; text-align: center; font-family: var(--hand); font-weight: 700; font-size: 22px; color: var(--ink-soft); }
+.paper-pull span {
+  padding: 0 .25em;
+  background: linear-gradient(var(--mark), var(--mark)) 0 88% / calc(var(--pull, 0) * 100%) 40% no-repeat;
+}
+.paper-pull::after { /* a little arrow pointing on down */
+  content: ""; display: block; width: 10px; height: 10px; margin: 8px auto 0;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+  translate: 0 calc(var(--pull, 0) * 8px);
+}
 
 @container paper (max-width: 660px) {
   .paper-note { position: static; text-align: left; margin: -6px 0 14px; transform: rotate(-1.5deg); }
@@ -700,24 +724,44 @@ button.obj, .obj:has(.obj-hit) { cursor: pointer; }
 .cover img { width: 100%; aspect-ratio: 650 / 933; object-fit: cover; border-radius: 1px 4px 4px 1px; box-shadow: 1px 2px 3px rgba(31,35,64,.25), 4px 8px 14px -4px rgba(31,35,64,.35); }
 .cover:hover { transform: rotate(0deg) translateY(-6px); }
 
-/* ---------- Polaroid (hobbies) ---------- */
-.hob-photo { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: #E9E8E2; cursor: pointer; }
-.hob-photo img { width: 100%; height: 100%; object-fit: cover; }
-.hob-photo.develop img { animation: develop .9s ease-out; }
-@keyframes develop { from { filter: brightness(1.7) saturate(0) blur(2px); } }
-.hob-cap { height: 100%; display: grid; grid-template-rows: auto auto 1fr; justify-items: center; align-content: center; text-align: center; padding: 4px 8px; }
-.hob-title { margin: 0; font-family: var(--hand); font-weight: 700; font-size: 34px; line-height: 1; }
-.hob-note { margin: 2px 0 0; font-family: var(--hand); font-size: 20px; line-height: 1.1; color: var(--ink-soft); }
-.hob-nav { display: flex; align-items: center; gap: 12px; margin-top: 6px; font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.hob-nav button { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); cursor: pointer; font-size: 18px; line-height: 1; padding: 0 0 2px; }
-.hob-nav button:hover { background: var(--mark); }
-@container (max-width: 240px) {
-  .hob-cap { padding: 2px 6px; }
-  .hob-title { font-size: 22px; }
-  .hob-note { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .hob-nav { gap: 8px; margin-top: 2px; font-size: 11px; }
-  .hob-nav button { width: 22px; height: 22px; font-size: 14px; }
+/* ---------- Polaroids (hobbies) ----------
+   One polaroid: the photo, the drawn frame over it (its photo hole is see-through), the caption on the strip.
+   Sizes are in cqw of the card, so the same card works in the pile and on the paper */
+.pol { position: relative; margin: 0; aspect-ratio: 247 / 364; container-type: inline-size; user-select: none; }
+.pol-photo { position: absolute; left: 12.2%; top: 10.4%; width: 73.6%; height: 60.8%; max-width: none; object-fit: cover; background: #E9E8E2; }
+.pol-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pol-cap {
+  position: absolute; left: 9%; top: 72.5%; width: 82%; height: 22%; margin: 0;
+  display: grid; align-content: center; justify-items: center; text-align: center;
+  font-family: var(--hand); line-height: 1;
 }
+.pol-cap b { font-weight: 700; font-size: max(15px, 9.5cqw); }
+.pol-cap span { margin-top: .2em; font-size: max(12px, 6.2cqw); line-height: 1.05; color: var(--ink-soft); }
+
+/* the pile on the desk: the cards spill out past the object, each casting its own shadow */
+.screen.stack, .screen.stack > .screen-in { overflow: visible; }
+.screen.stack { filter: none; }
+.art:has(> .stack) { filter: none !important; }
+.pile { position: absolute; inset: 0; }
+.pile .pol {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  filter: drop-shadow(0 1px 1.5px rgba(31, 35, 64, .16)) drop-shadow(9px 15px 14px rgba(31, 35, 64, .13));
+  transition: transform .5s var(--rise);
+}
+.is-focus .pile .pol.is-top { cursor: grab; touch-action: none; }
+.pile .pol.is-dragged { cursor: grabbing; }
+.pile .pol.is-top:focus-visible { outline-offset: 6px; box-shadow: none; }
+/* opened: a note beside the pile saying what to do, gone once you've tried it */
+.pile-hint {
+  position: absolute; left: 138%; top: 46%; width: 9em; margin: 0;
+  display: flex; align-items: flex-start; gap: .3em;
+  font-family: var(--hand); font-weight: 700; font-size: 26px; line-height: 1.05; color: var(--ink);
+  transform: rotate(-4deg);
+  opacity: 0; transition: opacity .5s ease .2s; pointer-events: none;
+}
+.pile-hint svg { width: 1.7em; height: 1.1em; flex: none; margin-top: .1em; stroke: var(--ink); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.is-focus .pile-hint { opacity: 1; }
+.is-focus .pile.is-used .pile-hint { opacity: 0; transition-delay: 0s; }
 
 /* ---------- Phones: the desk becomes a column you scroll ---------- */
 @media (max-width: 760px) {
@@ -726,18 +770,15 @@ button.obj, .obj:has(.obj-hit) { cursor: pointer; }
   .stage { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 30px 14px; align-items: start; padding-bottom: 10px; }
   .stage > .obj, .stage > .idcard, .stage > .spill { translate: none; }
 
-  .idcard { position: relative; left: auto; top: auto; width: auto; grid-column: 1 / -1; transform: rotate(-1deg); margin: 34px 4px 6px; border-radius: 14px; box-shadow: 0 1px 2px rgba(31,35,64,.08), 0 16px 28px -14px rgba(31,35,64,.3); }
-  .lanyard { width: 20px; height: 70px; bottom: calc(100% - 10px); border-radius: 3px 3px 0 0; }
-  .lanyard::after { width: 30px; height: 16px; border-width: 1.5px; border-radius: 5px; bottom: -4px; }
-  .id-band { padding: 10px 14px; border-radius: 13px 13px 0 0; }
-  .id-slot { width: 40px; height: 9px; top: 6px; }
-  .id-body { grid-template-columns: 96px 1fr; gap: 14px; padding: 14px; }
-  .id-photo { border-radius: 8px; }
+  .id-hit { display: none; } /* on a phone the card is already full width: nothing to zoom */
+  .idcard { --u: .6px; position: relative; left: auto; top: auto; width: auto; grid-column: 1 / -1; transform: rotate(-1deg); margin: 10px 4px 6px; }
+  .id-body { grid-template-columns: 96px 1fr; gap: 14px; padding: 14px calc(var(--u) * 22 + 12px) 14px calc(var(--u) * 26 + 12px); }
+  .id-photo { border-radius: 6px; }
   .id-info h1 { font-size: 30px; margin-bottom: 4px; }
   .id-role { margin-bottom: 8px; }
   .id-lede { margin-bottom: 8px; }
   .id-fields div { grid-template-columns: 40px 1fr; gap: 6px; }
-  .id-foot { padding: 10px 14px 14px; gap: 10px; }
+  .id-foot { margin: 0 calc(var(--u) * 22 + 12px) 0 calc(var(--u) * 26 + 12px); padding: 10px 0 calc(var(--u) * 22 + 10px); gap: 10px; }
   .id-links { gap: 6px; }
   .id-link { width: 34px; }
 
@@ -749,6 +790,8 @@ button.obj, .obj:has(.obj-hit) { cursor: pointer; }
   .label svg { display: none; }
   .label small { font-size: 15px; }
   .obj.is-deco, .obj.m-hide, .obj[data-coffee], .obj[data-tool], .spill, .doodles { display: none; }
+  .pile-hint, .hint-scroll, .paper-pull { display: none; }
+  .polaroids { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 24px 16px; }
   .is-zoomed .stage > :not(.is-focus) { filter: blur(3px); }
 
   /* the section list becomes a bar along the bottom */

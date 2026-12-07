@@ -16,16 +16,17 @@
   <div class="mat">
 
     <div class="stage" id="stage">
-      <!-- ID card. Swap assets/id-photo.svg for your own photo (portrait, about 5:6) -->
-      <article class="idcard" aria-labelledby="intro-name">
-        <span class="lanyard" aria-hidden="true"></span>
+      <!-- ID card: the drawing is assets/objects/idcard.webp, stretched to fit; the portrait is assets/id-photo.webp.
+           Click it and the camera zooms in on it (no page); the links and button on it still work -->
+      <article class="idcard" aria-labelledby="intro-name" tabindex="-1">
+        <button class="obj-hit id-hit" data-panel="card" aria-label="Zoom in on the ID card"></button>
         <div class="id-band">
           <span class="id-slot" aria-hidden="true"></span>
           <span class="id-org">Aulia's desk</span>
           <span class="id-year">2026</span>
         </div>
         <div class="id-body">
-          <img class="id-photo" src="assets/id-photo.svg" alt="Portrait of Aulia (placeholder)">
+          <img class="id-photo" src="assets/id-photo.webp?v=2" alt="A drawing of Aulia, smiling, with purple hair">
           <div class="id-info">
             <h1 id="intro-name">Aulia Agustina</h1>
             <p class="id-role">Game designer and developer</p>
@@ -52,7 +53,7 @@
         </div>
       </article>
 
-      <p class="hint" aria-hidden="true">click anything on the desk to take a closer look</p>
+      <p class="hint" aria-hidden="true">click anything on the desk to take a closer look<span class="hint-scroll">, or just scroll</span></p>
       <!-- Objects, their screens and pencil labels are rendered from DESK in app.js -->
     </div>
   </div>
