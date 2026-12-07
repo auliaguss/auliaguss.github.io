@@ -1206,7 +1206,10 @@ function spillAt(lip, c) {
   if (!target) { puddle(x, y); return; }
   if (id === "phone") { splashPhone(target, x, y); toast("It's water-resistant. Just sticky now."); return; }
   stain(target, x, y);
-  if (id === "laptop" || id === "console") { short(target); toast(id === "laptop" ? "The laptop did not like that." : "Game over."); return; }
+  if (id === "laptop" || id === "console") { // the coffee lands first; a moment later, as it soaks in, the screen goes
+    setTimeout(() => { short(target); toast(id === "laptop" ? "The laptop did not like that." : "Game over."); }, reduceMotion ? 0 : 650);
+    return;
+  }
   toast({ notebook: "That page will never be the same.", polaroid: "Vintage now.", idcard: "Now it has character." }[id] || "Oops.");
 }
 
@@ -1270,7 +1273,7 @@ function splashPhone(phone, x, y) {
 
 /* electronics: the screen shorts out for a moment, then stays a bit broken */
 function short(obj) {
-  if (!obj.classList.contains("is-broken")) play("glitch", { volume: 0.6, delay: 0.12 }); // only the first time it breaks
+  if (!obj.classList.contains("is-broken")) play("glitch", { volume: 0.6 }); // only the first time it breaks
   obj.querySelectorAll(".screen").forEach((s) => {
     if (!s.querySelector(".glitch")) { const g = document.createElement("div"); g.className = "glitch"; g.setAttribute("aria-hidden", "true"); s.appendChild(g); }
   });
