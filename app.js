@@ -6,8 +6,11 @@
 
 /* ---------- DESK: objects on the desk ----------
    img      : the drawing. ratio: its width / height
-   x, y, w  : position and width in % of the desk (16:10)
+   x, y, w  : position and width in % of the desk (16:10). The desk fills the window, so keep things
+              about 5% clear of its edges: on a wider or taller window a thin strip is cut off there
    r        : rotation in degrees
+   z        : what's on top of what. The pencil's doodles are at 3: things you can write on
+              (the book, the polaroids; the ID card is 2 too, in styles.css) go under them, at 2
    panel    : which section this object opens (games | content | code | books | hobbies)
               leave it out for decoration
    screens  : where the live content sits on the drawing, in % of the drawing
@@ -19,63 +22,69 @@
               the header frames, in fractions (x, y, w, h). The rest tucks under the paper.
               mhead does the same on phones. Leave both out to frame the whole drawing.
    buttons  : clickable spots on the drawing itself (the console's buttons)
+   hint     : a handwritten note with an arrow, shown once the object is open, until you've used it.
+              text, and pos: where it sits, as CSS in % of the drawing (the arrow is on its right,
+              pointing up and right)
    label    : pencil label written next to the object; lx, ly move it, lr rotates it
-   mobile   : order (1 = first), span (true = full width), mw (drawing width) */
+   mobile   : order (2 = first, right after the ID card and the hint), span (true = full width),
+              mw (drawing width). On a phone: laptop, console, book, then the phone and the polaroids side by side */
 // (?v=2 on a drawing: it changed, so browsers fetch it again instead of using an old copy)
 const DESK = [
   { id: "laptop", img: "assets/objects/laptop.webp?v=2", ratio: 1069 / 1062, alt: "Laptop", panel: "code",
-    x: 35.5, y: 15, w: 34.5, r: -2, z: 2,
+    x: 33, y: 14, w: 36, r: -2, z: 4,
     // the drawn screen is a trapezoid (the lid leans back), so the live screen is clipped to match
     screens: [{ x: 2.6, y: 3.7, w: 95, h: 37.6, clip: "polygon(0 0, 100% 0, 92% 100%, 3.8% 100%)", inset: [0.048, 0.085] }],
     head: { x: 0, y: 0, w: 1, h: 0.46 },
     label: "code & work", sub: "front-end dev since 2020", lx: 6, ly: -12, lr: -3,
-    mobile: { order: 5, span: true, mw: "86%" } },
+    mobile: { order: 2, span: true, mw: "86%" } },
 
   { id: "phone", img: "assets/objects/phone.webp?v=2", ratio: 402 / 766, alt: "Phone", panel: "content",
-    x: 72.5, y: 39, w: 8.8, r: -6, z: 3,
+    x: 71.5, y: 37, w: 9.5, r: -6, z: 4,
     screens: [{ x: 7.1, y: 2.6, w: 86, h: 95.3, radius: "9% / 4.5%" }],
     head: { x: 0, y: 0, w: 1, h: 0.58 },
     label: "content", sub: "3.7M views", lx: -10, ly: 104, lr: -4,
-    mobile: { order: 3, mw: "56%" } },
+    mobile: { order: 5, mw: "56%" } },
 
   { id: "notebook", img: "assets/objects/book.webp", ratio: 1127 / 661, alt: "Open book", panel: "books",
-    x: 3, y: 58, w: 24, r: 3, z: 2, // moved down if the ID card is taller (fitDesk)
+    x: 4, y: 47, w: 25, r: 3, z: 2, // moved down if the ID card is taller (fitDesk)
     screens: [{ x: 10.2, y: 8.32, w: 40.37, h: 72.62 }, { x: 54.57, y: 8.32, w: 37.27, h: 72.62 }],
     label: "books", sub: "2 stories in print", lx: 30, ly: 101, lr: -2,
-    mobile: { order: 6, span: true, mw: "94%" } },
+    mobile: { order: 4, span: true, mw: "94%" } },
 
   { id: "console", img: "assets/objects/console.webp?v=2", ratio: 873 / 333, alt: "Handheld console", panel: "games",
-    x: 71, y: 7, w: 27, r: 4, z: 4,
+    x: 70.5, y: 7, w: 26, r: 4, z: 5,
     screens: [{ x: 24.8, y: 11.6, w: 52, h: 73.8, radius: "1%" }],
     mhead: { x: 0.17, y: 0, w: 0.66, h: 1 },
-    // left joy-con: the four buttons work as a d-pad. Right joy-con: A (right) and B (bottom)
+    // left joy-con: the four buttons work as a d-pad. Right joy-con: A (right) and B (bottom).
+    // Every button just flips through the screenshots: up, left and B back, down, right and A on
     buttons: [
       { act: "up", x: 7.7, y: 45.8, w: 3.8, h: 10 }, { act: "down", x: 7.9, y: 60, w: 3.8, h: 10 },
       { act: "left", x: 4.6, y: 53.3, w: 3.8, h: 10 }, { act: "right", x: 10.8, y: 53.1, w: 3.8, h: 10 },
       { act: "a", x: 92.3, y: 22.5, w: 3.8, h: 10 }, { act: "b", x: 89.4, y: 30.1, w: 3.8, h: 10 },
     ],
+    hint: { text: "press the buttons", pos: "right: 7%; top: 101%" },
     label: "games", sub: "4 made this year", lx: 30, ly: 108, lr: 3,
-    mobile: { order: 2, span: true, mw: "96%" } },
+    mobile: { order: 3, span: true, mw: "96%" } },
 
   // a pile of polaroids, one per hobby (see polaroid() and POSES). The object is the one on top;
   // the screen covers it, and the rest of the pile spills out around it
   { id: "polaroid", img: "assets/objects/polaroid.webp?v=2", ratio: 247 / 364, alt: "Pile of polaroids", panel: "hobbies",
-    x: 87, y: 42, w: 9, r: 7, z: 3, stack: true,
+    x: 84.5, y: 39, w: 9.5, r: 7, z: 2, stack: true,
     screens: [{ x: 0, y: 0, w: 100, h: 100, cls: "stack" }],
     label: "hobbies", sub: "off the clock", lx: 12, ly: 114, lr: 4,
-    mobile: { order: 4, mw: "62%" } },
+    mobile: { order: 6, mw: "62%" } },
 
   // the coffee: drag it and it tilts; let go and it spills on whatever is underneath. Click the empty glass to refill
   { id: "coffee", img: "assets/objects/mug-full.webp", empty: "assets/objects/mug-empty.webp", swirl: "assets/objects/coffee.webp",
     ratio: 336 / 252, alt: "Cup of coffee", coffee: true,
     liquid: { x: 6.25, y: 11.9, w: 61, h: 79.4 }, // where Coffee.jpg sits on the cup
-    x: 82, y: 77, w: 8.5, r: -10, z: 5 },
+    x: 80, y: 75, w: 8.5, r: -10, z: 7 },
 
   // one pencil, two ends: grab it by the tip to doodle, by the eraser to rub doodles out.
   // tip and tail: where each end touches the desk, in fractions of the drawing (eraser on the left)
   { id: "pencil", img: "assets/objects/pencil.webp", ratio: 719 / 120, alt: "Pencil", tool: true,
     tip: [0.992, 0.53], tail: [0.01, 0.5],
-    x: 49, y: 83, w: 16, r: -6, z: 4 },
+    x: 46, y: 81, w: 16, r: -6, z: 6 },
 ];
 
 /* ---------- CONTENT ----------
@@ -349,7 +358,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? 0 : ms));
 const root = document.documentElement;
 
 const ARROW = '<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M38 4C26 2 12 6 6 18M6 18l-1-8M6 18l8-2"/></svg>';
-const SECTION_NAMES = { games: "Games", content: "Content", code: "Code and work", books: "Books", hobbies: "Hobbies" };
+const SECTION_NAMES = { card: "About me", games: "Games", content: "Content", code: "Code and work", books: "Books", hobbies: "Hobbies" };
 const ORDER = ["code", "games", "content", "books", "hobbies"]; // the sections, in the order of the list on the left
 // scrolling through the desk: the ID card first (only zoomed in on, it has no page), then every section
 const TOUR = ["card", ...ORDER];
@@ -388,6 +397,7 @@ const SCREENS = {
       <div class="editor">
         <h2 id="title-code">Code and work</h2>
         <p class="where">Front-end developer since 2020<span class="caret" aria-hidden="true"></span></p>
+        <p class="files-hint" aria-hidden="true">${ARROW}<span>click a file to jump to its project</span></p>
       </div>
     </div>`];
   },
@@ -540,8 +550,8 @@ function nextUp(name) {
   const last = ORDER.indexOf(name) === ORDER.length - 1;
   return `
   <nav class="paper-next" aria-label="Keep reading">
-    <a href="#${next}" data-panel="${next}"><img src="${o.img}" alt=""><span><small>Next up</small>${SECTION_NAMES[next]}</span></a>
     <button class="btn" data-close>Back to the desk</button>
+    <a href="#${next}" data-panel="${next}"><span><small>Next up</small>${SECTION_NAMES[next]}</span><img src="${o.img}" alt=""></a>
   </nav>
   <p class="paper-pull" aria-hidden="true"><span>${last ? "keep scrolling to go back to the desk" : `keep scrolling for ${SECTION_NAMES[next].toLowerCase()}`}</span></p>`;
 }
@@ -572,8 +582,9 @@ function renderDesk() {
         ${(o.screens || []).map((s, n) => `<div class="screen${s.cls ? " " + s.cls : ""}" data-screen="${n}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%;${s.radius ? `border-radius:${s.radius};` : ""}${s.clip ? `clip-path:${s.clip};` : ""}"${s.inset ? ` data-inset="${s.inset}"` : ""}><div class="screen-in" inert>${html[n] || ""}</div></div>`).join("")}
         ${o.stack ? "" : `<img class="frame" src="${o.img}" alt="" draggable="false">`}
         ${o.liquid ? `<img class="swirl" src="${o.swirl}" alt="" draggable="false" style="left:${o.liquid.x}%;top:${o.liquid.y}%;width:${o.liquid.w}%;height:${o.liquid.h}%">` : ""}
-        ${(o.buttons || []).map((b) => `<button class="ctl" data-ctl="${b.act}" aria-label="${{ up: "Previous screenshot", down: "Next screenshot", left: "Previous screenshot", right: "Next screenshot", a: "Read about this game", b: "Back to the desk" }[b.act]}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%" inert></button>`).join("")}
+        ${(o.buttons || []).map((b) => `<button class="ctl" data-ctl="${b.act}" aria-label="${{ up: "Previous screenshot", down: "Next screenshot", left: "Previous screenshot", right: "Next screenshot", a: "Next screenshot", b: "Previous screenshot" }[b.act]}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%" inert></button>`).join("")}
       </div>
+      ${o.hint ? `<p class="obj-hint" style="${o.hint.pos}" aria-hidden="true"><span>${esc(o.hint.text)}</span>${ARROW}</p>` : ""}
       ${o.panel ? `<button class="obj-hit" data-panel="${o.panel}" aria-label="Open the ${o.alt.toLowerCase()}: ${SECTION_NAMES[o.panel]}"></button>` : ""}
       ${o.tool ? `
         <button class="tool-end" type="button" data-end="erase" aria-label="Eraser end of the pencil. Drag it over a doodle to rub it out"></button>
@@ -585,14 +596,14 @@ function renderDesk() {
   showShot(0);
 }
 
-/* the section list on the left (a bar along the bottom on phones) */
+/* the section list on the left (a bar along the bottom on phones): the ID card first, then every section */
 function renderRail() {
   rail.innerHTML = `
     <button class="rail-back" data-close><span class="long">Back to desk</span><span class="short">Desk</span></button>
     <ul class="rail-list" role="list">
-      ${ORDER.map((p) => {
-        const o = DESK.find((d) => d.panel === p && d.screens);
-        return `<li data-rail="${p}"><a class="rail-link" href="#${p}" data-panel="${p}"><img src="${o.img}" alt=""><span>${SECTION_NAMES[p]}</span></a><ul class="rail-sub" role="list"></ul></li>`;
+      ${TOUR.map((p) => {
+        const img = p === "card" ? "assets/id-photo.webp?v=2" : DESK.find((d) => d.panel === p && d.screens).img;
+        return `<li data-rail="${p}"><a class="rail-link" href="#${p}" data-panel="${p}"><img src="${img}" alt=""><span>${SECTION_NAMES[p]}</span></a><ul class="rail-sub" role="list"></ul></li>`;
       }).join("")}
     </ul>`;
 }
@@ -663,6 +674,7 @@ function layoutScreens() {
   root.style.setProperty("--rail", railWidth() + "px");
   $$(".obj.live", stage).forEach((obj) => {
     const z = zoomFor(region(obj));
+    obj.style.setProperty("--k", (1 / z).toFixed(4)); // a note beside it (.obj-hint) is sized by this
     obj.querySelectorAll(".screen").forEach((s) => {
       const inner = s.firstElementChild, w = s.offsetWidth, h = s.offsetHeight;
       inner.style.width = w * z + "px";
@@ -697,13 +709,14 @@ function shotFor(obj) {
   const ox = desk.offsetLeft - scrollX, oy = desk.offsetTop - scrollY;
   return { ox: r.cx, oy: r.cy, dx: v.x + v.w / 2 - ox - r.cx, dy: v.y + v.h / 2 - oy - r.cy, r: -r.deg, z: zoomFor(r) };
 }
-/* the ID card has no page, so it isn't framed above the paper: it's zoomed into the middle of the screen */
+/* the ID card has no page, so it isn't framed above the paper: it's zoomed into the middle of the
+   space to the right of the section list */
 function cardShot() {
   const card = HERO.card, d = deskOffset(card), w = card.offsetWidth, h = card.offsetHeight;
-  const cx = d.x + w / 2, cy = d.y + h / 2;
-  const z = Math.min((innerWidth - 160) / w, (innerHeight - 128) / h, 2);
+  const cx = d.x + w / 2, cy = d.y + h / 2, side = railWidth();
+  const z = Math.min((innerWidth - side - 160) / w, (innerHeight - 128) / h, 2.2);
   const ox = desk.offsetLeft - scrollX, oy = desk.offsetTop - scrollY;
-  return { ox: cx, oy: cy, dx: innerWidth / 2 - ox - cx, dy: innerHeight * 0.5 - oy - cy, r: -(objAngle(card) * 180) / Math.PI, z };
+  return { ox: cx, oy: cy, dx: side + (innerWidth - side) / 2 - ox - cx, dy: innerHeight * 0.5 - oy - cy, r: -(objAngle(card) * 180) / Math.PI, z };
 }
 const shotOf = (name) => (name === "card" ? cardShot() : shotFor(HERO[name]));
 
@@ -771,7 +784,8 @@ async function openPanel(name, { from, instant } = {}) {
   root.classList.toggle("is-card", card);
   setFocus(obj);
   syncRail();
-  if (card) { // just the zoom: no page, no list on the left
+  if (card) { // just the zoom: no page (the list on the left has nothing under it)
+    $$(".rail-sub", rail).forEach((u) => { u.innerHTML = ""; });
     document.title = "Aulia Agustina, Aulia's Desk";
     await moveCamera(cardShot(), kind);
     obj.focus({ preventScroll: true });
@@ -853,11 +867,11 @@ sheet.addEventListener("scroll", () => {
 /* the header is see-through to clicks (so its screen and buttons work),
    so a wheel or swipe over it is passed on to the paper */
 addEventListener("wheel", (e) => {
-  if (!current || current === "card" || e.ctrlKey || e.target.closest(".paper, .rail")) return;
+  if (!current || current === "card" || contact.open || e.ctrlKey || e.target.closest(".paper, .rail")) return;
   sheet.scrollBy({ top: e.deltaY * (e.deltaMode === 1 ? 16 : 1) });
 }, { passive: true });
 let touchY = null;
-addEventListener("touchstart", (e) => { touchY = current && current !== "card" && !e.target.closest(".paper, .rail, .pile .is-top") ? e.touches[0].clientY : null; }, { passive: true });
+addEventListener("touchstart", (e) => { touchY = current && current !== "card" && !contact.open && !e.target.closest(".paper, .rail, .pile .is-top") ? e.touches[0].clientY : null; }, { passive: true });
 addEventListener("touchmove", (e) => {
   if (touchY === null) return;
   const y = e.touches[0].clientY;
@@ -877,7 +891,7 @@ const PULL = 320; // how far to keep scrolling past the end of a page, in wheel 
 let pullDown = 0, pullUp = 0, armed = { down: true, up: false }, armTimer = 0;
 function atEdges() {
   if (current === "card") return { top: true, bottom: true };
-  if (!current) return { top: true, bottom: root.scrollHeight - innerHeight - scrollY < 2 };
+  if (!current) return { top: true, bottom: true }; // the desk itself never scrolls (on a computer)
   return { top: sheet.scrollTop < 2, bottom: sheet.scrollTop + sheet.clientHeight >= sheet.scrollHeight - 2 };
 }
 function setPull(down, up = 0) {
@@ -892,7 +906,7 @@ function stepSection(dir) {
   if (n < 0 || n >= TOUR.length) closePanel(); else go(TOUR[n]);
 }
 addEventListener("wheel", (e) => {
-  if (isMobile() || e.ctrlKey || e.target.closest(".rail")) return;
+  if (isMobile() || contact.open || e.ctrlKey || e.target.closest(".rail")) return;
   clearTimeout(armTimer);
   armTimer = setTimeout(() => { // the scroll has stopped: whichever edge we're resting at can be pulled past
     const ed = atEdges();
@@ -1060,13 +1074,34 @@ function fadeOut(gain, s = 0.06) {
    Drag the cup and it tilts the way you move it. Let go and it spills on whatever is underneath:
    electronics glitch, the phone (water-resistant) just gets coffee on its screen, paper gets a stain,
    the bare desk gets a puddle. Click the empty glass for a refill. */
-let toastTimer;
-function toast(text) {
-  let t = $(".toast");
-  if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
-  t.textContent = text;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.remove(), 2400);
+/* Things on the desk talk back: a speech bubble pops up right by the thing that's speaking (above it,
+   or below it if it's at the top of the window), its tail pointing at it, and goes after a moment.
+   who: the element that's talking (the object, the ID card, or the cup).
+   It's also read out (role="status"), so the words say who's talking. */
+let bubble, bubbleTimer;
+function say(who, text) {
+  if (!bubble) {
+    bubble = document.createElement("p");
+    bubble.className = "bubble";
+    bubble.setAttribute("role", "status");
+    document.body.appendChild(bubble);
+  }
+  bubble.textContent = text;
+  bubble.classList.remove("is-on");
+  const r = who.getBoundingClientRect(), w = bubble.offsetWidth, h = bubble.offsetHeight, gap = 16;
+  const ax = Math.max(12, Math.min(innerWidth - 12, r.left + r.width / 2));
+  const left = Math.max(12, Math.min(innerWidth - w - 12, ax - w / 2));
+  // the tail reaches a little onto the thing, like a comic; no room above it: the bubble goes below
+  const top = r.top + Math.min(40, r.height * 0.12), bottom = r.bottom - Math.min(40, r.height * 0.12);
+  const below = top - h - gap < 12;
+  bubble.classList.toggle("below", below);
+  bubble.style.left = left + "px";
+  bubble.style.top = (below ? Math.min(bottom + gap, innerHeight - h - 12) : top - h - gap) + "px";
+  bubble.style.setProperty("--tail", Math.max(22, Math.min(w - 22, ax - left)) + "px");
+  void bubble.offsetWidth; // so it pops again when one thing says something right after another
+  bubble.classList.add("is-on");
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => bubble.classList.remove("is-on"), 2600);
 }
 const rand = (a, b) => a + Math.random() * (b - a);
 let cup, cupDef, cupFull = true, cupPos, held = null, justDragged = false, pouring = false;
@@ -1120,7 +1155,7 @@ function initCoffee() {
     if (!cupFull) { refill(); return; }
     if (e.detail === 0) { pour(); return; } // keyboard: Enter tips it over where it stands
     wobble(cup);
-    toast("Hot coffee. Careful where you put it down.");
+    say(cup, "I'm hot! Careful where you put me down.");
   });
 }
 function wobble(el) { el.classList.remove("wobble"); void el.offsetWidth; el.classList.add("wobble"); }
@@ -1171,7 +1206,7 @@ function refill() {
   cup.querySelector(".frame").src = cupDef.img;
   cup.setAttribute("aria-label", "Cup of coffee. Drag it, then let go to spill it");
   wobble(cup);
-  toast("Fresh cup. Careful this time.");
+  say(cup, "Refilled. Please don't spill me this time.");
 }
 
 /* the topmost thing on the desk at a point on the screen (the pencil and the labels don't count:
@@ -1204,13 +1239,13 @@ function spillAt(lip, c) {
   }
   const id = target ? (target.classList.contains("idcard") ? "idcard" : target.dataset.obj) : null;
   if (!target) { puddle(x, y); return; }
-  if (id === "phone") { splashPhone(target, x, y); toast("It's water-resistant. Just sticky now."); return; }
+  if (id === "phone") { splashPhone(target, x, y); say(target, "I'm water-resistant. Just sticky now."); return; }
   stain(target, x, y);
   if (id === "laptop" || id === "console") { // the coffee lands first; a moment later, as it soaks in, the screen goes
-    setTimeout(() => { short(target); toast(id === "laptop" ? "The laptop did not like that." : "Game over."); }, reduceMotion ? 0 : 650);
+    setTimeout(() => { short(target); say(target, id === "laptop" ? "Bzzt. I did not like that." : "Game over. For me."); }, reduceMotion ? 0 : 650);
     return;
   }
-  toast({ notebook: "That page will never be the same.", polaroid: "Vintage now.", idcard: "Now it has character." }[id] || "Oops.");
+  say(target, { notebook: "My pages will never be the same.", polaroid: "Great, I'm vintage now.", idcard: "Well, now I have character." }[id] || "Oops.");
 }
 
 /* a point on the screen, in % of an element's own (unrotated) box */
@@ -1235,7 +1270,8 @@ function puddle(x, y) {
   stage.appendChild(el);
   keepLast(stage, ":scope > .spill", 5);
   const n = stage.querySelectorAll(":scope > .spill").length;
-  toast(["Oops.", "Nobody saw that.", "That was cup number three anyway.", "The desk is fine. Mostly."][n - 1] || "Oops.");
+  // the cup owns up to it
+  say(cup, ["Oops.", "Nobody saw that.", "I was cup number three anyway.", "The desk is fine. Mostly."][n - 1] || "Oops.");
 }
 
 /* a coffee stain soaked into paper (or the case of a laptop or console) */
@@ -1284,7 +1320,8 @@ function short(obj) {
 /* ---------- Pencil ----------
    Grab the pencil by its tip to doodle anywhere on the page, or by its eraser to rub doodles out.
    Each half of the pencil is its own button (.tool-end); the half you press picks the mode.
-   The canvas covers the whole .desk (so it moves with the camera), under the objects.
+   The canvas covers the whole window (the .desk), but it sits inside the stage, so it moves with the
+   camera and goes between the objects: over the paper things you can write on, under the rest.
    Points are kept in stage widths/heights from the stage's corner (they can go past its edges),
    so the doodles stay put next to the objects when the window is resized. */
 let doodles, dctx, strokes = [], tool = null, dOrigin = [0, 0];
@@ -1292,7 +1329,7 @@ function initDoodles() {
   doodles = document.createElement("canvas");
   doodles.className = "doodles";
   doodles.setAttribute("aria-hidden", "true");
-  desk.prepend(doodles);
+  stage.prepend(doodles);
   sizeDoodles();
   stage.querySelectorAll("[data-tool]").forEach((el) => {
     el.addEventListener("pointerdown", (e) => {
@@ -1327,13 +1364,15 @@ function initDoodles() {
 function sizeDoodles() {
   if (!doodles) return;
   const dpr = Math.min(2, devicePixelRatio || 1), w = desk.offsetWidth, h = desk.offsetHeight;
+  // where the stage's corner sits on the desk (offsets ignore the camera); the canvas is pulled back by
+  // that much, so it lines up with the desk, and points on it are measured from that corner
+  dOrigin = [0, 0];
+  for (let n = stage; n && n !== desk; n = n.offsetParent) { dOrigin[0] += n.offsetLeft; dOrigin[1] += n.offsetTop; }
+  Object.assign(doodles.style, { left: -dOrigin[0] + "px", top: -dOrigin[1] + "px", width: w + "px", height: h + "px" });
   doodles.width = Math.round(w * dpr); doodles.height = Math.round(h * dpr);
   dctx = doodles.getContext("2d");
   dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   dctx.clearRect(0, 0, w, h);
-  // where the stage's corner sits on the desk (offsets ignore the camera)
-  dOrigin = [0, 0];
-  for (let n = stage; n && n !== desk; n = n.offsetParent) { dOrigin[0] += n.offsetLeft; dOrigin[1] += n.offsetTop; }
   strokes.forEach((s) => { for (let i = 1; i < s.pts.length; i++) drawSegment(s, i); });
 }
 function drawSegment(s, i) {
@@ -1397,32 +1436,54 @@ function moveTool(e) {
   tool.t = e.timeStamp;
 }
 
+/* ---------- Contact me ----------
+   The sticker in the corner opens a card (a <dialog>) with every way to reach me, over a dimmed page.
+   Escape, the close button or a click on the dimmed page closes it. While it's open, the desk
+   behind it ignores keys and scrolling. */
+const contact = $("#contact");
+function copyEmail(btn) {
+  const done = (text) => { btn.textContent = text; clearTimeout(btn.t); btn.t = setTimeout(() => { btn.textContent = "Copy"; }, 1800); };
+  if (!navigator.clipboard) { done("Select it"); return; }
+  navigator.clipboard.writeText(btn.dataset.copy).then(() => done("Copied"), () => done("Select it"));
+}
+
 /* ---------- Events ---------- */
 document.addEventListener("click", (e) => {
+  if (e.target.closest(".contact-open")) { contact.showModal(); return; }
+  if (contact.open) { // inside the card, or on the dimmed page around it
+    if (e.target === contact) contact.close();
+    const copy = e.target.closest("[data-copy]");
+    if (copy) copyEmail(copy);
+    return;
+  }
   const open = e.target.closest("[data-panel]");
   if (open) { e.preventDefault(); go(open.dataset.panel, open); return; }
   if (e.target.closest("[data-close]")) { closePanel(); return; }
   if (current === "games" && e.target.closest("[data-game-screen]")) { readShownGame(); return; }
   const jump = e.target.closest("[data-jump]");
-  if (jump) { e.preventDefault(); jumpTo(jump.dataset.jump); return; }
+  if (jump) {
+    e.preventDefault();
+    if (jump.closest(".window")) HERO.code.classList.add("is-used"); // a file: the note pointing at them can go
+    jumpTo(jump.dataset.jump);
+    return;
+  }
   const ctl = e.target.closest("[data-ctl]");
-  if (ctl) {
+  if (ctl) { // every button just flips the screenshot; the page stays where it is
     const a = ctl.dataset.ctl;
     play("click", { volume: 0.8, rate: rand(0.96, 1.06) });
-    if (a === "b") closePanel();
-    else if (a === "a") readShownGame();
-    else showShot(shotIndex + (a === "left" || a === "up" ? -1 : 1));
+    showShot(shotIndex + (a === "left" || a === "up" || a === "b" ? -1 : 1));
     ctl.classList.remove("pressed"); void ctl.offsetWidth; ctl.classList.add("pressed");
+    HERO.games.classList.add("is-used");
     return;
   }
   const a = e.target.closest('a[href^="#"]');
   if (a && sectionFrom(a.getAttribute("href"))) { e.preventDefault(); go(sectionFrom(a.getAttribute("href")), a); return; }
   // opened, and clicked the blurry desk around the header: step back
-  if (current && !e.target.closest(".is-focus, .rail, .paper, .toast, a, button")) closePanel();
+  if (current && !e.target.closest(".is-focus, .rail, .paper, a, button")) closePanel();
 });
 
 document.addEventListener("keydown", (e) => {
-  if (!current) return;
+  if (!current || contact.open) return;
   if (e.key === "Escape") { closePanel(); return; }
   if (e.target.closest("input, textarea")) return;
   if (current === "games" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
@@ -1432,6 +1493,7 @@ document.addEventListener("keydown", (e) => {
     const ctl = HERO.games.querySelector(`[data-ctl="${e.key === "ArrowLeft" ? "left" : "right"}"]`);
     if (ctl) { ctl.classList.remove("pressed"); void ctl.offsetWidth; ctl.classList.add("pressed"); }
     play("click", { volume: 0.8, rate: rand(0.96, 1.06) });
+    HERO.games.classList.add("is-used");
   }
   if (current === "hobbies" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
     e.preventDefault();

@@ -61,18 +61,26 @@ button { font: inherit; color: inherit; }
 
 /* ---------- The desk (this whole element is what the camera moves) ---------- */
 .desk {
-  --pad: clamp(16px, 3vw, 40px);
   position: relative;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: var(--pad);
   transform-origin: 0 0;
 }
-.mat {
-  position: relative;
-  width: min(100%, calc((100vh - 2 * var(--pad)) * 1.6));
-  padding: 2.2% 2%;
+.mat { position: relative; }
+/* On a computer the desk fills the whole window, edge to edge, like a close-up of it. The desk (16:10)
+   covers the window, so on a wider or taller window a thin strip is cut off at the edges: at most a
+   tenth more than fits (--fit), so nothing on the desk is ever cut. Nothing scrolls.
+   The window does the cutting (html), not .desk: the camera moves .desk, and notes that stick out past
+   it (like the one beside the polaroids) have to stay visible once it's zoomed in */
+@media (min-width: 761px) {
+  html, body { overflow: hidden; }
+  .desk { height: 100vh; }
+  .mat {
+    --fit: min(100vw, 100vh * 1.6);
+    --w: min(max(100vw, 100vh * 1.6), var(--fit) * 1.1);
+    position: absolute;
+    width: var(--w);
+    left: calc((100vw - var(--w)) / 2);
+    top: calc((100vh - var(--w) / 1.6) / 2);
+  }
 }
 .stage {
   position: relative;
@@ -91,8 +99,8 @@ button { font: inherit; color: inherit; }
 .is-zoomed .stage::after { opacity: 1; }
 
 .hint {
-  position: absolute; left: 32%; bottom: 0; margin: 0;
-  font-family: var(--hand); font-size: clamp(16px, 1.6cqw, 26px);
+  position: absolute; left: 33%; bottom: 5.5%; margin: 0;
+  font-family: var(--hand); font-size: clamp(16px, 1.45cqw, 26px);
   color: var(--ink-soft);
   transform: rotate(-1.5deg);
 }
@@ -104,12 +112,12 @@ button { font: inherit; color: inherit; }
 
 /* ---------- ID card ---------- */
 .idcard {
-  --u: .052cqw;  /* one pixel of idcard.webp (311 × 479): the drawing is scaled by this */
+  --u: .043cqw;  /* one pixel of idcard.webp (311 × 479): the drawing is scaled by this */
   position: absolute;
-  left: 1%; top: 4%; width: 33%;
+  left: 4.5%; top: 6.5%; width: 27%;
   border-radius: calc(var(--u) * 26);
   transform: rotate(-2.5deg);
-  z-index: 3;
+  z-index: 2; /* under the pencil's doodles, like the book and the polaroids */
   animation: settle .6s cubic-bezier(.2,.9,.3,1.2) both;
 }
 /* The drawn card, stretched to fit the text by its middle only (border-image), so the crayon outline,
@@ -128,7 +136,7 @@ button { font: inherit; color: inherit; }
   height: calc(var(--u) * 88);
   padding: calc(var(--u) * 12) calc(var(--u) * 40) 0 calc(var(--u) * 46);
   color: var(--paper);
-  font-size: max(11px, .95cqw);
+  font-size: max(11px, .8cqw);
 }
 /* the slot punched through the band, drawn separately (idcard-hole.webp) so it doesn't stretch */
 .id-slot {
@@ -137,51 +145,61 @@ button { font: inherit; color: inherit; }
   transform: translateX(-50%);
   background: url("assets/objects/idcard-hole.webp?v=2") center / 100% 100%;
 }
-.id-org { font-family: var(--hand); font-weight: 700; font-size: max(14px, 1.35cqw); }
+.id-org { font-family: var(--hand); font-weight: 700; font-size: max(13px, 1.12cqw); }
 .id-year { font-variant-numeric: tabular-nums; opacity: .8; }
 .id-body {
-  display: grid; grid-template-columns: 27% 1fr; gap: 1.6cqw;
-  padding: 1.5cqw calc(var(--u) * 22 + 1.3cqw) 1cqw calc(var(--u) * 26 + 1.3cqw);
+  display: grid; grid-template-columns: 27% 1fr; gap: 1.3cqw;
+  padding: 1.25cqw calc(var(--u) * 22 + 1.1cqw) 1.1cqw calc(var(--u) * 26 + 1.1cqw);
 }
 .id-photo {
   width: 100%; aspect-ratio: 5 / 6;
   object-fit: contain; object-position: 50% 100%;
   padding: 7% 1% 0;
-  border: 1.5px solid rgba(31, 35, 64, .5); border-radius: .5cqw;
+  border: 1.5px solid rgba(31, 35, 64, .5); border-radius: .4cqw;
   background: #D9E9FA;
 }
 .id-info h1 {
-  font-size: clamp(22px, 2.75cqw, 44px);
+  font-size: clamp(20px, 2.3cqw, 38px);
   line-height: .95; font-weight: 800; letter-spacing: -.02em;
-  margin: 0 0 .5cqw;
+  margin: 0 0 .4cqw;
   font-variation-settings: "opsz" 96;
 }
-.id-role { margin: 0 0 .9cqw; font-family: var(--hand); font-weight: 700; font-size: clamp(16px, 1.5cqw, 24px); color: #C2457A; line-height: 1; }
-.id-lede { margin: 0 0 1cqw; font-size: clamp(12px, 1.02cqw, 16px); line-height: 1.38; font-weight: 500; }
-.id-fields { margin: 0; display: grid; gap: .3cqw; font-size: clamp(11px, .88cqw, 14px); }
-.id-fields div { display: grid; grid-template-columns: 3.6cqw 1fr; gap: .6cqw; }
-.id-fields dt { color: var(--ink-soft); }
-.id-fields dd { margin: 0; font-weight: 600; }
+.id-role { margin: 0 0 .75cqw; font-family: var(--hand); font-weight: 700; font-size: clamp(14px, 1.25cqw, 21px); color: #C2457A; line-height: 1; }
+.id-lede { margin: 0; font-size: clamp(12px, .88cqw, 15px); line-height: 1.38; font-weight: 500; }
 .id-foot {
-  display: flex; align-items: center; justify-content: space-between; gap: 1cqw;
-  margin: 0 calc(var(--u) * 22 + 1.3cqw) 0 calc(var(--u) * 26 + 1.3cqw);
-  padding: .9cqw 0 calc(var(--u) * 22 + 1.1cqw);
+  display: flex; align-items: center; justify-content: space-between; gap: .8cqw;
+  margin: 0 calc(var(--u) * 22 + 1.1cqw) 0 calc(var(--u) * 26 + 1.1cqw);
+  padding: .8cqw 0 calc(var(--u) * 22 + .9cqw);
   border-top: 1.5px dashed rgba(31, 35, 64, .22);
 }
-/* Instagram, TikTok, email */
-.id-links { display: flex; gap: .55cqw; }
+/* Instagram, TikTok, email: the card's main action, so they're filled in ink, with a note pointing at them */
+.id-links { display: flex; align-items: center; gap: .5cqw; }
+.id-say {
+  display: inline-flex; align-items: center; gap: .15em; margin-right: .1em;
+  font-family: var(--hand); font-weight: 700; font-size: clamp(14px, 1.2cqw, 20px); line-height: 1;
+  color: #C2457A; transform: rotate(-5deg);
+}
+.id-say svg { width: 1.3em; height: .9em; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .id-link {
   display: grid; place-items: center; flex: none;
-  width: clamp(30px, 2.5cqw, 40px); aspect-ratio: 1;
+  width: clamp(30px, 2.4cqw, 42px); aspect-ratio: 1;
   border: 1.5px solid var(--ink); border-radius: 50%;
-  color: var(--ink); background: var(--paper);
-  transition: transform .15s, background .15s;
+  color: var(--paper); background: var(--ink);
+  box-shadow: 0 2px 0 rgba(31, 35, 64, .25);
+  transition: transform .15s, background .15s, color .15s;
 }
-.id-link:hover { background: var(--mark); transform: translateY(-2px); }
-/* the links and the button sit above the card's zoom button (.id-hit), so they still work */
-.id-links, .id-foot .btn { position: relative; z-index: 4; }
+.id-link:hover { background: var(--mark); color: var(--ink); transform: translateY(-2px) rotate(-6deg); }
+/* the résumé: a quiet link next to them */
+.id-cv {
+  display: inline-flex; align-items: center; gap: .35em; flex: none;
+  font-size: clamp(12px, .85cqw, 14px); font-weight: 600; color: var(--ink-soft);
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+}
+.id-cv:hover { color: var(--ink); }
+.id-cv svg { width: 1.05em; height: 1.05em; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* the links sit above the card's zoom button (.id-hit), so they still work */
+.id-links, .id-cv { position: relative; z-index: 4; }
 .id-link svg { width: 48%; height: 48%; }
-.id-foot .btn { font-size: clamp(12px, .95cqw, 15px); padding: .45em .9em; }
 
 /* ---------- Desk objects ---------- */
 .obj {
@@ -226,8 +244,6 @@ button.obj, .obj:has(.obj-hit) { cursor: pointer; }
 .idcard:has(.id-hit:hover), .idcard:has(.id-hit:focus-visible) { scale: 1.02; }
 .idcard:has(.id-hit:hover)::before { filter: var(--lift-hover); }
 .idcard:focus { outline: none; }
-/* zoomed in on the card: just the card, no list on the left */
-html.is-card .rail { visibility: hidden; opacity: 0; transition-delay: 0s; }
 
 /* a screen on a drawing: content is laid out at its opened size, then scaled down */
 .screen {
@@ -415,20 +431,123 @@ html.is-card .rail { visibility: hidden; opacity: 0; transition-delay: 0s; }
 .obj[data-tool]:not(.is-held):has([data-end="erase"]:is(:hover, :focus-visible)) .art { transform: translateY(-3px) rotate(3deg); transform-origin: 85% 50%; }
 .obj[data-tool]:not(.is-held):has([data-end="draw"]:is(:hover, :focus-visible)) .art { transform: translateY(-3px) rotate(-3deg); transform-origin: 15% 50%; }
 .obj[data-tool]:not(.is-held):has(.tool-end:hover) .art { filter: var(--lift-hover); }
-/* covers the whole page; comes before .mat, so it paints under everything on the desk */
-.doodles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: filter .6s ease; }
-.is-zoomed .doodles { filter: blur(4px); }
+/* The pencil's doodles: one canvas over the whole window (app.js sizes and places it), inside the stage
+   so it can sit between the objects: over the paper things (the ID card, the book and the polaroids,
+   z-index 2), which you can write on, and under the laptop, phone, console, coffee and pencil */
+.doodles { position: absolute; z-index: 3; pointer-events: none; transition: filter .6s ease; }
 @keyframes wobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 60% { transform: rotate(6deg); } }
 
-.toast {
-  position: fixed; left: 50%; bottom: 24px; z-index: 60;
-  transform: translateX(-50%);
-  background: var(--mark); color: var(--ink);
-  font-family: var(--hand); font-size: 22px; font-weight: 700;
-  padding: 10px 18px; border-radius: 3px;
-  box-shadow: 0 1px 2px rgba(31,35,64,.12), 0 10px 20px -8px rgba(31,35,64,.3);
-  max-width: calc(100vw - 32px);
+/* a speech bubble: something on the desk talking back (app.js puts it by the thing, --tail is where
+   its tail points). Below the thing, the tail is on top */
+.bubble {
+  position: fixed; z-index: 60; margin: 0;
+  max-width: min(260px, calc(100vw - 24px)); width: max-content;
+  padding: 8px 16px 10px;
+  background: var(--paper); color: var(--ink);
+  border: 2px solid var(--ink); border-radius: 20px;
+  font-family: var(--hand); font-size: 22px; font-weight: 700; line-height: 1.1;
+  box-shadow: 0 12px 24px -14px rgba(31, 35, 64, .55);
+  pointer-events: none;
+  rotate: -2deg; transform-origin: var(--tail, 50%) 110%;
+  opacity: 0; scale: .6; visibility: hidden;
+  transition: opacity .15s, scale .28s cubic-bezier(.2,.9,.3,1.45), visibility 0s linear .28s;
 }
+.bubble.below { transform-origin: var(--tail, 50%) -10%; }
+.bubble.is-on { opacity: 1; scale: 1; visibility: visible; transition-delay: 0s; }
+.bubble::before, .bubble::after {
+  content: ""; position: absolute; top: 100%;
+  border-style: solid; border-color: var(--ink) transparent transparent;
+  border-width: 13px 9px 0; left: calc(var(--tail, 50%) - 9px);
+}
+.bubble::after { border-color: var(--paper) transparent transparent; border-width: 9.5px 6.5px 0; left: calc(var(--tail, 50%) - 6.5px); }
+.bubble.below::before, .bubble.below::after { top: auto; bottom: 100%; }
+.bubble.below::before { border-color: transparent transparent var(--ink); border-width: 0 9px 13px; }
+.bubble.below::after { border-color: transparent transparent var(--paper); border-width: 0 6.5px 9.5px; }
+
+/* ---------- Contact me ----------
+   A sticker in the bottom corner, always there. It opens a card with every way to reach me;
+   the page behind it dims (the dialog's backdrop) */
+.contact-open {
+  position: fixed; right: 22px; bottom: 22px; z-index: 45;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 12px 20px 12px 16px;
+  font-weight: 700; font-size: 16px; line-height: 1;
+  color: var(--ink); background: var(--mark);
+  border: 1.5px solid var(--ink); border-radius: 999px;
+  box-shadow: 0 3px 0 var(--ink), 0 14px 26px -12px rgba(31, 35, 64, .5);
+  rotate: -2deg;
+  cursor: pointer;
+  transition: translate .15s, box-shadow .15s, opacity .25s, visibility .25s;
+  animation: sticker .5s cubic-bezier(.2,.9,.3,1.3) 1.1s both;
+}
+.contact-open:hover { translate: 0 -2px; box-shadow: 0 5px 0 var(--ink), 0 18px 28px -12px rgba(31, 35, 64, .5); }
+.contact-open:active { translate: 0 2px; box-shadow: 0 1px 0 var(--ink), 0 8px 18px -10px rgba(31, 35, 64, .5); }
+.contact-open svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
+@keyframes sticker { from { opacity: 0; scale: .6; } }
+/* while something is open, it moves under the section list on the left, clear of the paper */
+@media (min-width: 761px) {
+  .is-zoomed .contact-open { right: auto; left: 22px; }
+}
+@media (min-width: 761px) and (max-width: 1099px) { /* the list is narrow there: just the envelope */
+  .is-zoomed .contact-open { left: 24px; padding: 13px; }
+  .is-zoomed .contact-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+.contact {
+  width: min(420px, calc(100vw - 32px)); max-width: none;
+  padding: 0; border: 0; background: none; color: var(--ink); overflow: visible;
+}
+.contact::backdrop { background: rgba(31, 35, 64, .58); backdrop-filter: blur(3px); }
+.contact[open] { animation: contact-in .35s var(--rise); }
+.contact[open]::backdrop { animation: dim .3s ease; }
+@keyframes contact-in { from { opacity: 0; translate: 0 24px; scale: .96; } }
+@keyframes dim { from { opacity: 0; } }
+.contact-card {
+  position: relative;
+  padding: 30px 26px 24px;
+  background: var(--paper); border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(31, 35, 64, .2), 0 30px 60px -20px rgba(31, 35, 64, .55);
+  rotate: -1deg;
+}
+.contact-x {
+  position: absolute; top: 12px; right: 12px;
+  display: grid; place-items: center; width: 38px; height: 38px;
+  border: 0; border-radius: 50%; background: none; cursor: pointer;
+  transition: background .15s;
+}
+.contact-x:hover { background: rgba(31, 35, 64, .07); }
+.contact-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.contact-say { display: inline-block; margin: 0; font-family: var(--hand); font-weight: 700; font-size: 24px; line-height: 1; color: #C2457A; rotate: -4deg; }
+.contact h2 { margin: 4px 0 20px; font-size: 36px; font-weight: 800; letter-spacing: -.025em; line-height: 1; font-variation-settings: "opsz" 96; }
+.contact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.contact-list li {
+  display: flex; align-items: center;
+  border: 1.5px solid var(--ink); border-radius: 14px;
+  background: var(--paper);
+  transition: background .15s, translate .15s;
+}
+.contact-list li:has(a:hover) { background: var(--tint); translate: 0 -2px; }
+.contact-list .contact-mail, .contact-list .contact-mail:has(a:hover) { background: var(--mark); }
+.contact-list a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 10px; border-radius: 12px; text-decoration: none; }
+.contact-ic { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--ink); color: var(--paper); }
+.contact-ic svg { width: 46%; height: 46%; }
+.contact-list b { display: block; font-size: 17px; line-height: 1.2; }
+.contact-list small { display: block; font-size: 14px; line-height: 1.3; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; }
+.contact-mail small { color: var(--ink); }
+.contact-copy {
+  flex: none; margin-right: 12px; padding: 7px 13px;
+  border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper);
+  font-size: 13px; font-weight: 700; line-height: 1; cursor: pointer;
+  transition: translate .15s;
+}
+.contact-copy:hover { translate: 0 -1px; }
+.contact-cv {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 18px;
+  font-size: 15px; font-weight: 600; color: var(--ink-soft);
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+}
+.contact-cv:hover { color: var(--ink); }
+.contact-cv svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* =========================================================
    Reading: the opened object is the header, the page is a sheet of paper
@@ -438,7 +557,7 @@ html.is-card .rail { visibility: hidden; opacity: 0; transition-delay: 0s; }
 .rail {
   position: fixed; z-index: 30; left: 0; top: 0; bottom: 0;
   width: var(--rail);
-  padding: 28px 14px 28px 22px;
+  padding: 28px 14px 96px 22px; /* room at the bottom for the Contact me sticker */
   display: flex; flex-direction: column; gap: 28px;
   overflow: hidden auto; scrollbar-width: none;
   visibility: hidden; opacity: 0; transform: translateX(-20px);
@@ -643,7 +762,12 @@ html.is-card .rail { visibility: hidden; opacity: 0; transition-delay: 0s; }
   display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap;
   margin-top: clamp(64px, 10cqw, 104px); padding-top: 28px; border-top: 1px solid var(--ink);
 }
-.paper-next a { display: inline-flex; align-items: center; gap: 16px; text-decoration: none; font-size: clamp(26px, 4cqw, 38px); font-weight: 800; letter-spacing: -.025em; line-height: 1.05; }
+.paper-next a { display: inline-flex; align-items: center; gap: 16px; margin-left: auto; text-align: right; text-decoration: none; font-size: clamp(26px, 4cqw, 38px); font-weight: 800; letter-spacing: -.025em; line-height: 1.05; }
+.paper-next .btn::before { /* a chevron pointing back, like the one at the top of the list on the left */
+  content: ""; width: 15px; height: 15px; margin-left: -4px; background: currentColor; flex: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .paper-next a:hover { background: none !important; }
 .paper-next a:hover span { background: linear-gradient(var(--mark), var(--mark)) 0 92% / 100% 38% no-repeat; }
 .paper-next img { height: 62px; width: 78px; object-fit: contain; transition: transform .25s cubic-bezier(.2,.9,.3,1.4); }
@@ -707,6 +831,15 @@ html.is-card .rail { visibility: hidden; opacity: 0; transition-delay: 0s; }
 .editor { padding: 20px calc(var(--inset-r, 0px) + 20px) 20px 34px; display: flex; flex-direction: column; justify-content: center; }
 .editor h2 { margin: 0; font-size: 42px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
 .editor .where { margin: 10px 0 0; color: var(--sun); font-family: var(--mono); font-size: 14px; }
+/* opened: a chalky note pointing at the files, gone once you've clicked one */
+.files-hint {
+  display: flex; align-items: flex-start; gap: .3em; margin: 26px 0 0 -8px;
+  font-family: var(--hand); font-weight: 700; font-size: 22px; line-height: 1.05; color: var(--paper);
+  opacity: 0; transition: opacity .5s ease .2s;
+}
+.files-hint svg { width: 1.7em; height: 1.1em; flex: none; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.is-focus .files-hint { opacity: .9; }
+.is-focus.is-used .files-hint { opacity: 0; transition-delay: 0s; }
 .caret { display: inline-block; width: .55em; height: 1.1em; margin-left: 4px; vertical-align: -.2em; background: var(--sun); animation: blink 1.1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 @container (max-width: 520px) {
@@ -716,6 +849,7 @@ html.is-card .rail { visibility: hidden; opacity: 0; transition-delay: 0s; }
   .editor { padding: 10px calc(var(--inset-r, 0px) + 10px) 10px calc(var(--inset-l, 0px) + 10px); }
   .editor h2 { font-size: 24px; }
   .editor .where { font-size: 11px; margin-top: 6px; }
+  .files-hint { display: none; } /* the files aren't shown this small */
 }
 
 /* ---------- Book pages (books) ---------- */
@@ -762,10 +896,25 @@ html.is-card .rail { visibility: hidden; opacity: 0; transition-delay: 0s; }
 .pile-hint svg { width: 1.7em; height: 1.1em; flex: none; margin-top: .1em; stroke: var(--ink); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .is-focus .pile-hint { opacity: 1; }
 .is-focus .pile.is-used .pile-hint { opacity: 0; transition-delay: 0s; }
+/* the same kind of note beside an object (the console: "press the buttons"). It's part of the desk,
+   so it's zoomed with it: --k (1 ÷ the zoom, from app.js) keeps it the same size as the one above */
+.obj-hint {
+  position: absolute; z-index: 4; margin: 0; white-space: nowrap;
+  display: flex; align-items: flex-start; gap: .25em;
+  font-family: var(--hand); font-weight: 700; font-size: calc(26px * var(--k, 1)); line-height: 1; color: var(--ink);
+  rotate: -3deg;
+  opacity: 0; transition: opacity .5s ease .2s; pointer-events: none;
+}
+.obj-hint span { padding-top: .45em; }
+.obj-hint svg { width: 1.7em; height: 1.1em; flex: none; stroke: var(--ink); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transform: scale(-1, -1); }
+.is-focus .obj-hint { opacity: 1; }
+.is-focus.is-used .obj-hint { opacity: 0; transition-delay: 0s; }
 
 /* ---------- Phones: the desk becomes a column you scroll ---------- */
 @media (max-width: 760px) {
-  .desk { padding: 12px; display: block; }
+  /* clip: while the objects land they're drawn a little bigger, past the edge of the screen, and the
+     phone would then keep the whole page that much wider (cutting off the Contact me sticker) */
+  .desk { padding: 12px; display: block; overflow-x: clip; }
   .mat { width: 100%; padding: 24px 6px 24px; translate: none; }
   .stage { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 30px 14px; align-items: start; padding-bottom: 10px; }
   .stage > .obj, .stage > .idcard, .stage > .spill { translate: none; }
@@ -776,8 +925,7 @@ html.is-card .rail { visibility: hidden; opacity: 0; transition-delay: 0s; }
   .id-photo { border-radius: 6px; }
   .id-info h1 { font-size: 30px; margin-bottom: 4px; }
   .id-role { margin-bottom: 8px; }
-  .id-lede { margin-bottom: 8px; }
-  .id-fields div { grid-template-columns: 40px 1fr; gap: 6px; }
+  .id-lede { margin-bottom: 0; }
   .id-foot { margin: 0 calc(var(--u) * 22 + 12px) 0 calc(var(--u) * 26 + 12px); padding: 10px 0 calc(var(--u) * 22 + 10px); gap: 10px; }
   .id-links { gap: 6px; }
   .id-link { width: 34px; }
@@ -790,7 +938,7 @@ html.is-card .rail { visibility: hidden; opacity: 0; transition-delay: 0s; }
   .label svg { display: none; }
   .label small { font-size: 15px; }
   .obj.is-deco, .obj.m-hide, .obj[data-coffee], .obj[data-tool], .spill, .doodles { display: none; }
-  .pile-hint, .hint-scroll, .paper-pull { display: none; }
+  .pile-hint, .obj-hint, .hint-scroll, .paper-pull { display: none; }
   .polaroids { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 24px 16px; }
   .is-zoomed .stage > :not(.is-focus) { filter: blur(3px); }
 
@@ -815,12 +963,16 @@ html.is-card .rail { visibility: hidden; opacity: 0; transition-delay: 0s; }
 
   .sheet { padding: var(--head) 6px 0; }
   .paper { border-radius: 16px 16px 0 0; padding: 30px 20px 120px; }
-  .paper-next { flex-direction: column; align-items: flex-start; }
+  .paper-next { flex-direction: column-reverse; align-items: flex-start; } /* stacked: what's next comes first */
+  .paper-next a { margin-left: 0; text-align: left; flex-direction: row-reverse; }
+  .rail [data-rail="card"] { display: none; } /* the card isn't zoomed on a phone */
+  .contact-open { right: 14px; bottom: 14px; }
+  .is-zoomed .contact-open { opacity: 0; visibility: hidden; } /* the section bar is down there */
 }
 
 /* a mid-size screen: the section list shrinks to pictures */
 @media (min-width: 761px) and (max-width: 1099px) {
-  .rail { padding: 22px 10px; align-items: center; gap: 22px; }
+  .rail { padding: 22px 10px 90px; align-items: center; gap: 22px; }
   .rail-back { align-self: center; padding: 8px 11px 8px 7px; font-size: 13px; gap: 5px; }
   .rail-back .long { display: none; }
   .rail-back .short { display: inline; }
